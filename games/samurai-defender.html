@@ -1,0 +1,2190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Samurai Defender: Sengoku Shadow — 2D Action Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css" />
+  <style>
+    body {
+      background: #12080c;
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .game-topbar {
+      background: #ffffff;
+      color: #18181b;
+      border-bottom: 2px solid #b91c1c;
+      padding: 10px 0;
+    }
+    .arena-wrap {
+      max-width: 1080px;
+      margin: 14px auto 28px;
+      padding: 0 12px;
+    }
+    .hud-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(90deg, #210a10, #36101b);
+      border: 1.5px solid #7f1d1d;
+      border-radius: 16px 16px 0 0;
+      padding: 10px 16px;
+    }
+    .hp-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 210px;
+      flex: 1;
+      max-width: 310px;
+    }
+    .hp-bar-outer {
+      flex: 1;
+      height: 15px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(253, 230, 138, 0.35);
+    }
+    .hp-bar-inner {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #16a34a, #4ade80);
+      transition: width 0.16s ease;
+    }
+    .buff-banner {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(90deg, #b91c1c, #ea580c);
+      border: 1px solid #fde68a;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #fffbeb;
+    }
+    .buff-banner.active { display: inline-flex; }
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .hud-pill {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(253, 230, 138, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #fde68a;
+    }
+    .stats-subbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #1a090e;
+      border-left: 1.5px solid #7f1d1d;
+      border-right: 1.5px solid #7f1d1d;
+      padding: 6px 16px;
+      font-size: 0.76rem;
+      color: #e4d4d4;
+    }
+    .stat-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .stat-chip strong { color: #fde68a; }
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      background: #0d0609;
+      border-left: 1.5px solid #7f1d1d;
+      border-right: 1.5px solid #7f1d1d;
+      overflow: hidden;
+      touch-action: none;
+    }
+    #gameCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      aspect-ratio: 16 / 9;
+      cursor: crosshair;
+    }
+    .controls-deck {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(180deg, #240c12, #15070b);
+      border: 1.5px solid #7f1d1d;
+      border-top: 2px solid #991b1b;
+      border-radius: 0 0 18px 18px;
+      padding: 12px 16px;
+      touch-action: none;
+      -webkit-touch-callout: none;
+    }
+    .move-group {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      align-items: center;
+    }
+    .move-btn {
+      width: 68px;
+      height: 66px;
+      border-radius: 14px;
+      border: 2px solid #f59e0b;
+      background: linear-gradient(180deg, #991b1b, #6b1116);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.02rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #450a0a;
+      transition: transform 0.08s, box-shadow 0.08s;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .move-btn.jump-btn {
+      border-color: #38bdf8;
+      background: linear-gradient(180deg, #0369a1, #0c4a6e);
+      box-shadow: 0 4px 0 #082f49;
+    }
+    .move-btn.guard-btn {
+      border-color: #fde047;
+      background: linear-gradient(180deg, #a16207, #713f12);
+      box-shadow: 0 4px 0 #422006;
+    }
+    .move-btn span.sub { font-size: 0.58rem; color: #fde68a; letter-spacing: 0.04em; }
+    .move-btn.pressed, .move-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #000; filter: brightness(1.22); }
+
+    .skill-group { display: flex; align-items: center; gap: 10px; }
+    .skill-btn {
+      position: relative;
+      width: 112px;
+      height: 74px;
+      border-radius: 15px;
+      border: 2px solid #f87171;
+      background: linear-gradient(180deg, #7f1d1d, #450a0a);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 5px;
+      overflow: hidden;
+      box-shadow: 0 4px 0 #2b0608;
+      transition: transform 0.08s, box-shadow 0.08s;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .skill-btn.s1 {
+      border-color: #fb923c;
+      background: linear-gradient(180deg, #b91c1c, #7c2d12);
+      box-shadow: 0 4px 0 #431407;
+    }
+    .skill-btn.s1.buff-live {
+      border-color: #fde047;
+      box-shadow: 0 0 18px rgba(249, 115, 22, 0.85);
+      background: linear-gradient(180deg, #ea580c, #b91c1c);
+    }
+    .skill-btn.s2 {
+      border-color: #e879f9;
+      background: linear-gradient(180deg, #701a75, #3b0764);
+      box-shadow: 0 4px 0 #24043d, 0 0 14px rgba(232, 121, 249, 0.35);
+    }
+    .skill-btn.s2.clone-live {
+      border-color: #f5d0fe;
+      box-shadow: 0 0 22px rgba(217, 70, 239, 0.85);
+      background: linear-gradient(180deg, #a21caf, #991b1b);
+    }
+    .skill-btn:active:not(.on-cd) { transform: translateY(3px); box-shadow: 0 1px 0 #000; }
+    .skill-btn img { height: 32px; width: auto; object-fit: contain; pointer-events: none; }
+    .skill-label { font-size: 0.65rem; font-weight: 800; margin-top: 2px; line-height: 1.1; text-align: center; }
+    .skill-key {
+      position: absolute; top: 4px; left: 5px; font-size: 0.54rem; font-weight: 800;
+      background: rgba(0, 0, 0, 0.65); color: #fde68a; padding: 1px 5px; border-radius: 5px;
+    }
+    .cd-mask {
+      position: absolute; inset: 0; background: rgba(10, 6, 8, 0.8);
+      display: none; align-items: center; justify-content: center;
+      font-size: 1.05rem; font-weight: 800; color: #fde68a;
+    }
+    .skill-btn.on-cd .cd-mask { display: flex; }
+
+    .controls-footer-tip { margin-top: 10px; text-align: center; font-size: 0.78rem; color: #d6bcbc; }
+
+    /* Start / Game Over / Gacha Scroll Overlays */
+    .stage-overlay {
+      position: fixed; inset: 0; background: rgba(14, 5, 9, 0.88);
+      backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center;
+      padding: 16px; z-index: 90; overflow-y: auto;
+    }
+    .stage-overlay.hidden { display: none; }
+    .overlay-box {
+      background: linear-gradient(160deg, #ffffff 0%, #fff6f5 100%);
+      color: #18181b; border: 2px solid #b91c1c; border-radius: 22px;
+      max-width: 650px; width: 100%; padding: 22px 24px; text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); margin: auto;
+    }
+    .overlay-sprites {
+      display: flex; align-items: flex-end; justify-content: center; gap: 12px; margin-bottom: 10px;
+    }
+    .overlay-sprites img { height: 74px; width: auto; object-fit: contain; }
+
+    /* Bí Kíp Gacha Cards */
+    .gacha-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0 18px;
+    }
+    .scroll-card {
+      background: linear-gradient(165deg, #270c12, #450a14);
+      color: #fff;
+      border: 2px solid #f59e0b;
+      border-radius: 16px;
+      padding: 16px 12px;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 178px;
+      position: relative;
+    }
+    .scroll-card:hover:not(.locked) {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(245, 158, 11, 0.35);
+      border-color: #fef08a;
+    }
+    .scroll-card.picked {
+      border-color: #4ade80;
+      box-shadow: 0 0 24px rgba(74, 222, 128, 0.5);
+    }
+    .scroll-card.cursed {
+      border-color: #f43f5e;
+      background: linear-gradient(165deg, #2a0a18, #4c0519);
+    }
+    .scroll-card.mixed {
+      border-color: #c084fc;
+      background: linear-gradient(165deg, #230a30, #4a044e);
+    }
+    .scroll-card.dimmed { opacity: 0.52; pointer-events: none; }
+    .scroll-badge {
+      font-size: 0.68rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      background: rgba(253, 230, 138, 0.18); color: #fde68a; letter-spacing: 0.06em;
+    }
+
+    @media (max-width: 820px) {
+      .arena-wrap { margin: 8px auto 22px; padding: 0 8px; }
+      .hud-strip { padding: 8px 12px; }
+      .controls-deck { flex-direction: column; align-items: stretch; padding: 10px; gap: 10px; }
+      .move-group { width: 100%; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .move-btn { width: 100%; height: 58px; font-size: 0.96rem; }
+      .skill-group { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .skill-btn { width: 100%; height: 68px; }
+      .skill-btn img { height: 26px; }
+      .gacha-grid { grid-template-columns: 1fr; }
+      .scroll-card { min-height: 120px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="game-topbar">
+    <div class="container" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <a href="../index.html#game" class="btn btn-outline" style="padding:7px 14px;font-size:0.84rem">← Back to Japan Site</a>
+        <div>
+          <strong style="font-family:var(--font-serif);font-size:1.15rem;color:#8b1218">Samurai Defender: Sengoku Shadow</strong>
+          <span style="display:block;font-size:0.75rem;color:#71717a">Endless Waves · 6 Random Bosses (Every 5 Waves) · Cuốn Bí Kíp Gacha</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" id="muteBtn" class="btn btn-outline" style="padding:7px 12px;font-size:0.82rem">🔊 Sound: ON</button>
+        <a href="heritage-battle.html" class="btn btn-primary" style="padding:7px 14px;font-size:0.84rem">⚔️ Bot Battle Quiz</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="arena-wrap">
+    <!-- Top Live HUD -->
+    <div class="hud-strip">
+      <div class="hp-block">
+        <strong style="font-size:0.82rem;color:#fde68a;white-space:nowrap">SAMURAI HP</strong>
+        <div class="hp-bar-outer"><div class="hp-bar-inner" id="hpFill"></div></div>
+        <span id="hpText" style="font-size:0.82rem;font-weight:800;min-width:66px;text-align:right">120/120</span>
+      </div>
+      <div class="buff-banner" id="buffBanner">🔥 CƯỜNG HÓA · <span id="buffSec">8.0s</span></div>
+      <div class="hud-stats">
+        <span class="hud-pill" id="wavePill">Wave 1</span>
+        <span class="hud-pill" id="remPill">Foes: 0</span>
+        <span class="hud-pill" id="killsPill">Kills: 0</span>
+        <span class="hud-pill" id="scorePill">Score: 0</span>
+        <span class="hud-pill" id="bestPill">Best: 0</span>
+      </div>
+    </div>
+
+    <!-- Live Samurai Stats Bar (Updated by Bí Kíp Gacha!) -->
+    <div class="stats-subbar">
+      <div class="stat-chips" id="statChips">
+        <span class="stat-chip">⚔️ ATK: <strong id="stAtk">14</strong></span>
+        <span class="stat-chip">⚡ ASPD: <strong id="stAspd">1.00x</strong></span>
+        <span class="stat-chip">🩸 Lifesteal: <strong id="stLs">0%</strong></span>
+        <span class="stat-chip">💥 Crit: <strong id="stCrit">12%</strong></span>
+        <span class="stat-chip">💨 SPD: <strong id="stSpd">320</strong></span>
+        <span class="stat-chip">👥 Clones: <strong id="stClones">3</strong></span>
+      </div>
+      <span id="scrollCountTag" style="color:#fde68a;font-weight:700">📜 Bí Kíp: 0</span>
+    </div>
+
+    <!-- 2D Game Canvas -->
+    <div class="canvas-stage" id="canvasStage">
+      <canvas id="gameCanvas" width="960" height="540"></canvas>
+    </div>
+
+    <!-- Synchronized PC & Mobile Control Deck -->
+    <div class="controls-deck">
+      <div class="move-group">
+        <button type="button" class="move-btn" id="btnLeft" aria-label="Move Left">
+          <span>◀</span><span class="sub">LEFT (A)</span>
+        </button>
+        <button type="button" class="move-btn" id="btnRight" aria-label="Move Right">
+          <span>▶</span><span class="sub">RIGHT (D)</span>
+        </button>
+        <button type="button" class="move-btn jump-btn" id="btnJump" aria-label="Jump">
+          <span>▲</span><span class="sub">JUMP (W)</span>
+        </button>
+        <button type="button" class="move-btn guard-btn" id="btnGuard" aria-label="Parry Guard">
+          <span>🛡️</span><span class="sub">GUARD (S)</span>
+        </button>
+      </div>
+
+      <div class="skill-group">
+        <button type="button" class="skill-btn" id="btnAtk" aria-label="Normal Attack: Katana Slash">
+          <span class="skill-key">LMB / J</span>
+          <img src="../sprites/vfx-slash2.png" alt="Katana Slash" />
+          <span class="skill-label">Đánh Thường</span>
+          <div class="cd-mask" id="cdAtk">0.3s</div>
+        </button>
+        <button type="button" class="skill-btn s1" id="btnSkill1" aria-label="Skill 1: Crimson Blade Empowerment">
+          <span class="skill-key">RMB / K</span>
+          <img src="../sprites/vfx-moon.png" alt="Crimson Empowerment" />
+          <span class="skill-label" id="s1Label">Chiêu 1: Cường Hóa</span>
+          <div class="cd-mask" id="cd1">14s</div>
+        </button>
+        <button type="button" class="skill-btn s2" id="btnSkill2" aria-label="Ultimate: Shadow Clones">
+          <span class="skill-key">Q / L</span>
+          <img src="../sprites/hero-ult-1.png" alt="Shadow Clones" />
+          <span class="skill-label" id="s2Label">Chiêu Cuối: Phân Thân</span>
+          <div class="cd-mask" id="cd2">20s</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="controls-footer-tip">
+      <strong>PC Controls:</strong> <code>A/D</code> Move · <code>W/↑</code> Jump · <code>S/Shift</code> Guard ·
+      <strong>LMB / J / Space</strong> Katana Slash · <strong>RMB / K</strong> Chiêu 1 (Tốc Đánh + Hút Máu) ·
+      <code>Q / L</code> Chiêu Cuối (Phân Thân Tấn Công) · Walk over 📜 <strong>Cuốn Bí Kíp</strong> after Bosses to Gacha stats!
+    </div>
+  </main>
+
+  <!-- Start / Game Over Overlay -->
+  <div class="stage-overlay" id="overlay">
+    <div class="overlay-box">
+      <div class="overlay-sprites">
+        <img src="../sprites/hero-portrait.png?v=2" alt="Samurai Hero" style="height:92px" />
+        <img src="../sprites/oni-sword-0.png?v=2" alt="Oni Swordsman" />
+        <img src="../sprites/boss-oni.png?v=2" alt="Oni Dai Vuong" />
+        <img src="../sprites/boss-dragon.png?v=2" alt="Dark Dragon Boss" />
+        <img src="../sprites/boss-doremon.png?v=2" alt="Demon Doremon Boss" />
+      </div>
+      <div id="ovBadge" style="display:inline-block;background:#fff1f2;color:#b91c1c;font-size:0.74rem;font-weight:800;padding:4px 12px;border-radius:999px;margin-bottom:8px">
+        SENGOKU SAMURAI · ENDLESS WAVE &amp; BOSS GACHA EDITION
+      </div>
+      <h1 id="ovTitle" style="font-family:var(--font-serif);font-size:1.85rem;margin:0 0 8px">Samurai Defender: Sengoku Shadow</h1>
+      <p id="ovDesc" style="margin:0 0 16px;font-size:0.88rem;color:#52525b;line-height:1.58">
+        <strong>Đánh Thường (LMB/J):</strong> Chém kiếm liên hoàn (đủ hoạt ảnh Idle / Run / Jump / Attack).<br />
+        <strong>Chiêu 1 — Cường Hóa Kiếm (RMB/K):</strong> Tăng cực mạnh tốc độ đánh &amp; <strong>Hút Máu</strong> liên tục trong 8 giây.<br />
+        <strong>Chiêu Cuối — Phân Thân (Q/L):</strong> Triệu hồi đội hình <strong>Phân Thân Samurai</strong> lao vào tấn công kẻ địch cùng bạn!<br />
+        <strong>Vô số đợt quái &amp; 6 Boss ngẫu nhiên mỗi 5 đợt</strong> (Oni Đại Vương, Ninja Hắc Ám, Zoro, Rồng Hắc Ám, Phân Thân Hắc Ám, Quỷ Doremon) — hạ Boss rơi <strong>📜 Cuốn Bí Kíp</strong> để Gacha tăng hoặc giảm chỉ số tùy bạn chọn!
+      </p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button type="button" class="btn btn-primary" id="startBtn" style="font-size:1rem;padding:13px 32px">⚔️ Start Battle (Wave 1)</button>
+        <button type="button" class="btn btn-outline" id="bossTestBtn" style="font-size:0.9rem;padding:11px 20px">👹 Quick Boss Rush (Wave 5)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cuốn Bí Kíp Gacha Overlay -->
+  <div class="stage-overlay hidden" id="gachaModal">
+    <div class="overlay-box">
+      <div style="display:inline-block;background:#fef3c7;color:#92400e;font-size:0.75rem;font-weight:800;padding:4px 14px;border-radius:999px;margin-bottom:8px">
+        📜 CUỐN BÍ KÍP RƠI TỪ BOSS · GACHA CHỈ SỐ
+      </div>
+      <h2 id="gachaTitle" style="font-family:var(--font-serif);font-size:1.68rem;margin:0 0 6px">Chọn 1 Cuộn Bí Kíp Để Mở Ấn!</h2>
+      <p id="gachaSub" style="margin:0;font-size:0.87rem;color:#52525b">
+        Mỗi cuộn ẩn chứa <strong>Thiên Mệnh (Tăng mạnh)</strong>, <strong>Huyết Khế (Tăng &amp; Giảm)</strong> hoặc <strong>Lời Nguyền (Giảm chỉ số)</strong>. Mở ra rồi bạn có quyền chọn <strong>Hấp Thụ</strong> hoặc <strong>Bỏ Qua</strong>!
+      </p>
+      <div class="gacha-grid" id="gachaGrid"></div>
+      <div id="gachaActions" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button type="button" class="btn btn-outline" id="gachaSkipBtn">🛡️ Bỏ Qua Bí Kíp (Giữ Nguyên Chỉ Số)</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="boss-renderer.js?v=4"></script>
+  <script>
+    (function () {
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const GROUND_Y = 474;
+
+      // UI refs
+      const hpFill = document.getElementById('hpFill');
+      const hpText = document.getElementById('hpText');
+      const buffBanner = document.getElementById('buffBanner');
+      const buffSec = document.getElementById('buffSec');
+      const wavePill = document.getElementById('wavePill');
+      const remPill = document.getElementById('remPill');
+      const killsPill = document.getElementById('killsPill');
+      const scorePill = document.getElementById('scorePill');
+      const bestPill = document.getElementById('bestPill');
+      const stAtk = document.getElementById('stAtk');
+      const stAspd = document.getElementById('stAspd');
+      const stLs = document.getElementById('stLs');
+      const stCrit = document.getElementById('stCrit');
+      const stSpd = document.getElementById('stSpd');
+      const stClones = document.getElementById('stClones');
+      const scrollCountTag = document.getElementById('scrollCountTag');
+
+      const overlay = document.getElementById('overlay');
+      const ovBadge = document.getElementById('ovBadge');
+      const ovTitle = document.getElementById('ovTitle');
+      const ovDesc = document.getElementById('ovDesc');
+      const startBtn = document.getElementById('startBtn');
+      const bossTestBtn = document.getElementById('bossTestBtn');
+
+      const gachaModal = document.getElementById('gachaModal');
+      const gachaTitle = document.getElementById('gachaTitle');
+      const gachaSub = document.getElementById('gachaSub');
+      const gachaGrid = document.getElementById('gachaGrid');
+      const gachaActions = document.getElementById('gachaActions');
+
+      const btnLeft = document.getElementById('btnLeft');
+      const btnRight = document.getElementById('btnRight');
+      const btnJump = document.getElementById('btnJump');
+      const btnGuard = document.getElementById('btnGuard');
+      const btnAtk = document.getElementById('btnAtk');
+      const btnSkill1 = document.getElementById('btnSkill1');
+      const btnSkill2 = document.getElementById('btnSkill2');
+      const s1Label = document.getElementById('s1Label');
+      const s2Label = document.getElementById('s2Label');
+      const cdAtk = document.getElementById('cdAtk');
+      const cd1El = document.getElementById('cd1');
+      const cd2El = document.getElementById('cd2');
+      const muteBtn = document.getElementById('muteBtn');
+
+      // Web Audio Synthesized Samurai & Boss SFX
+      let audioCtx = null;
+      let muted = false;
+      function ensureAudio() {
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      }
+      function playSfx(type) {
+        if (muted) return;
+        try {
+          ensureAudio();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          if (type === 'slash') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(680, now);
+            osc.frequency.exponentialRampToValueAtTime(170, now + 0.09);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+            osc.start(now); osc.stop(now + 0.11);
+          } else if (type === 'hit') {
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(240, now);
+            osc.frequency.exponentialRampToValueAtTime(75, now + 0.07);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+            osc.start(now); osc.stop(now + 0.09);
+          } else if (type === 'jump') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(280, now);
+            osc.frequency.exponentialRampToValueAtTime(590, now + 0.13);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.start(now); osc.stop(now + 0.15);
+          } else if (type === 'block') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(920, now);
+            osc.frequency.exponentialRampToValueAtTime(440, now + 0.11);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            osc.start(now); osc.stop(now + 0.13);
+          } else if (type === 'buff') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(320, now);
+            osc.frequency.exponentialRampToValueAtTime(960, now + 0.32);
+            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+            osc.start(now); osc.stop(now + 0.36);
+          } else if (type === 'clone') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(880, now + 0.25);
+            osc.frequency.exponentialRampToValueAtTime(440, now + 0.48);
+            gain.gain.setValueAtTime(0.22, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+            osc.start(now); osc.stop(now + 0.52);
+          } else if (type === 'boss') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(125, now);
+            osc.frequency.exponentialRampToValueAtTime(42, now + 0.58);
+            gain.gain.setValueAtTime(0.24, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+            osc.start(now); osc.stop(now + 0.64);
+          } else if (type === 'scroll') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523, now);
+            osc.frequency.setValueAtTime(659, now + 0.08);
+            osc.frequency.setValueAtTime(784, now + 0.16);
+            osc.frequency.setValueAtTime(1046, now + 0.24);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+            osc.start(now); osc.stop(now + 0.44);
+          } else if (type === 'hurt') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(140, now);
+            osc.frequency.linearRampToValueAtTime(60, now + 0.15);
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+            osc.start(now); osc.stop(now + 0.18);
+          }
+        } catch {}
+      }
+      muteBtn.addEventListener('click', () => {
+        muted = !muted;
+        muteBtn.textContent = muted ? '🔇 Sound: OFF' : '🔊 Sound: ON';
+      });
+
+      // Load ALL sliced sprites from user's 2 sheets (cache-busted v3 animated bosses!)
+      const SPR = {};
+      function loadImg(key, path) {
+        const im = new Image();
+        im.src = path + '?v=3';
+        SPR[key] = im;
+      }
+      loadImg('bg', '../sprites/battlefield-bg.png');
+      loadImg('heroPortrait', '../sprites/hero-portrait.png');
+      for (let i = 0; i < 5; i++) {
+        loadImg(`idle${i}`, `../sprites/hero-idle-${i}.png`);
+        loadImg(`run${i}`,  `../sprites/hero-run-${i}.png`);
+        loadImg(`jump${i}`, `../sprites/hero-jump-${i}.png`);
+        loadImg(`atk${i}`,  `../sprites/hero-atk-${i}.png`);
+      }
+      for (let i = 0; i < 3; i++) {
+        loadImg(`ult${i}`, `../sprites/hero-ult-${i}.png`);
+        loadImg(`oniSword${i}`, `../sprites/oni-sword-${i}.png`);
+        loadImg(`oniMage${i}`, `../sprites/oni-mage-${i}.png`);
+        loadImg(`oniArcher${i}`, `../sprites/oni-archer-${i}.png`);
+      }
+      ['slash1', 'slash2', 'slash3', 'ring', 'pillar', 'moon'].forEach((v) => loadImg(v, `../sprites/vfx-${v}.png`));
+      ['oni', 'ninja', 'zoro', 'dragon', 'shadow', 'doremon'].forEach((b) => {
+        loadImg(`boss_${b}`, `../sprites/boss-${b}.png`);
+        loadImg(`boss_${b}_vfx`, `../sprites/boss-${b}-vfx.png`);
+      });
+
+      // 3 Regular Oni Monster Types
+      const ONI_TYPES = {
+        sword:  { prefix: 'oniSword',  hp: 34, speed: 94,  dmg: 9,  pts: 100, h: 112, style: 'melee',  color: '#ef4444' },
+        mage:   { prefix: 'oniMage',   hp: 28, speed: 78,  dmg: 11, pts: 140, h: 116, style: 'mage',   color: '#a855f7' },
+        archer: { prefix: 'oniArcher', hp: 26, speed: 86,  dmg: 8,  pts: 130, h: 110, style: 'archer', color: '#f97316' },
+      };
+
+      // 6 Boss Catalog (Exact 6 bosses from user's Sheet 2!)
+      const BOSS_CATALOG = [
+        {
+          id: 'oni',
+          name: 'Oni Đại Vương',
+          title: 'Overlord of the Crimson Horde',
+          skillName: 'Triệu Hồi Đàn Quân Oni',
+          color: '#ef4444',
+          accent: '#fca5a5',
+          h: 164,
+          speed: 78,
+          dmg: 18,
+          fly: false,
+          skillCd: 4.8,
+        },
+        {
+          id: 'ninja',
+          name: 'Ninja Hắc Ám',
+          title: 'Phantom of Eternal Night',
+          skillName: 'Tốc Độ Bóng Tối',
+          color: '#a855f7',
+          accent: '#e9d5ff',
+          h: 150,
+          speed: 145,
+          dmg: 15,
+          fly: false,
+          skillCd: 3.6,
+        },
+        {
+          id: 'zoro',
+          name: 'Zoro',
+          title: 'Three-Sword Whirlwind Master',
+          skillName: 'Tam Kiếm Lốc Xoáy',
+          color: '#22c55e',
+          accent: '#bbf7d0',
+          h: 152,
+          speed: 118,
+          dmg: 17,
+          fly: false,
+          skillCd: 4.0,
+        },
+        {
+          id: 'dragon',
+          name: 'Rồng Hắc Ám',
+          title: 'Thunder Emperor of Abyss',
+          skillName: 'Sấm Sét Hắc Long',
+          color: '#9333ea',
+          accent: '#f0abfc',
+          h: 172,
+          speed: 96,
+          dmg: 19,
+          fly: true,
+          skillCd: 4.2,
+        },
+        {
+          id: 'shadow',
+          name: 'Phân Thân Hắc Ám',
+          title: 'Dark Mirror of the Samurai',
+          skillName: 'Bản Sao Vô Hạn',
+          color: '#e11d48',
+          accent: '#fda4af',
+          h: 154,
+          speed: 126,
+          dmg: 16,
+          fly: false,
+          skillCd: 3.9,
+        },
+        {
+          id: 'doremon',
+          name: 'Quỷ Doremon',
+          title: 'Cursed Keeper of Dark Gadgets',
+          skillName: 'Bảo Bối Hắc Ám',
+          color: '#6366f1',
+          accent: '#c7d2fe',
+          h: 156,
+          speed: 92,
+          dmg: 16,
+          fly: false,
+          skillCd: 4.1,
+        },
+      ];
+
+      // Cuốn Bí Kíp Gacha Pool (Buffs, Double-Edged Cursed Blessings, and Curses!)
+      const BI_KIP_POOL = [
+        {
+          name: 'Kiếm Thần Quyết',
+          tier: 'buff',
+          tag: '✨ THIÊN MỆNH (TĂNG)',
+          icon: '⚔️',
+          desc: '+30% Sát Thương Kiếm & +6% Tỉ Lệ Chí Mạng',
+          apply: (h) => { h.atk = Math.round(h.atk * 1.3); h.crit = Math.min(0.75, h.crit + 0.06); },
+        },
+        {
+          name: 'Huyết Quỷ Kiếm Pháp',
+          tier: 'buff',
+          tag: '✨ THIÊN MỆNH (TĂNG)',
+          icon: '🩸',
+          desc: '+8% Hút Máu Vĩnh Viễn & +22% Tốc Độ Đánh',
+          apply: (h) => { h.baseLifesteal = Math.min(0.45, h.baseLifesteal + 0.08); h.atkSpeedMult = +(h.atkSpeedMult * 1.22).toFixed(2); },
+        },
+        {
+          name: 'Ảnh Phân Thân Bí Lục',
+          tier: 'buff',
+          tag: '✨ THIÊN MỆNH (TĂNG)',
+          icon: '👥',
+          desc: '+1 Phân Thân Samurai (Chiêu Cuối) & Giảm 2s Hồi Chiêu Cuối',
+          apply: (h) => { h.cloneCount = Math.min(6, h.cloneCount + 1); h.maxCd2 = Math.max(10, h.maxCd2 - 2); },
+        },
+        {
+          name: 'Bất Diệt Võ Thần',
+          tier: 'buff',
+          tag: '✨ THIÊN MỆNH (TĂNG)',
+          icon: '❤️',
+          desc: '+45 Máu Tối Đa & Hồi Phục 100% Máu Ngay Lập Tức',
+          apply: (h) => { h.maxHp += 45; h.hp = h.maxHp; },
+        },
+        {
+          name: 'Phong Ảnh Thần Bộ',
+          tier: 'buff',
+          tag: '✨ THIÊN MỆNH (TĂNG)',
+          icon: '💨',
+          desc: '+24% Tốc Độ Di Chuyển & +18% Tốc Độ Đánh',
+          apply: (h) => { h.speed = Math.min(540, Math.round(h.speed * 1.24)); h.atkSpeedMult = +(h.atkSpeedMult * 1.18).toFixed(2); },
+        },
+        {
+          name: 'Huyết Khế Tu La',
+          tier: 'mixed',
+          tag: '🔮 HUYẾT KHẾ (TĂNG / GIẢM)',
+          icon: '🔥',
+          desc: '+55% Sát Thương Kiếm, NHƯNG -20% Máu Tối Đa!',
+          apply: (h) => { h.atk = Math.round(h.atk * 1.55); h.maxHp = Math.max(60, Math.round(h.maxHp * 0.8)); h.hp = Math.min(h.hp, h.maxHp); },
+        },
+        {
+          name: 'Cuồng Phong Ma Đạo',
+          tier: 'mixed',
+          tag: '🔮 HUYẾT KHẾ (TĂNG / GIẢM)',
+          icon: '⚡',
+          desc: '+45% Tốc Độ Đánh & +10% Hút Máu, NHƯNG -18% Sát Thương!',
+          apply: (h) => { h.atkSpeedMult = +(h.atkSpeedMult * 1.45).toFixed(2); h.baseLifesteal = Math.min(0.45, h.baseLifesteal + 0.10); h.atk = Math.max(6, Math.round(h.atk * 0.82)); },
+        },
+        {
+          name: 'Giáp Nặng Chiến Quốc',
+          tier: 'mixed',
+          tag: '🔮 HUYẾT KHẾ (TĂNG / GIẢM)',
+          icon: '🛡️',
+          desc: '+80 Máu Tối Đa & Hồi 60 HP, NHƯNG -18% Tốc Độ Chạy!',
+          apply: (h) => { h.maxHp += 80; h.hp = Math.min(h.maxHp, h.hp + 60); h.speed = Math.max(190, Math.round(h.speed * 0.82)); },
+        },
+        {
+          name: 'Lời Nguyền Quỷ Oni',
+          tier: 'cursed',
+          tag: '💀 LỜI NGUYỀN (GIẢM)',
+          icon: '💀',
+          desc: 'Bí kíp bị nguyền rủa! -18% Sát Thương Kiếm',
+          apply: (h) => { h.atk = Math.max(6, Math.round(h.atk * 0.82)); },
+        },
+        {
+          name: 'Xiềng Xích Bóng Tối',
+          tier: 'cursed',
+          tag: '💀 LỜI NGUYỀN (GIẢM)',
+          icon: '⛓️',
+          desc: 'Ám khí trói chân! -16% Tốc Độ Di Chuyển & -12% Tốc Đánh',
+          apply: (h) => { h.speed = Math.max(185, Math.round(h.speed * 0.84)); h.atkSpeedMult = Math.max(0.6, +(h.atkSpeedMult * 0.88).toFixed(2)); },
+        },
+        {
+          name: 'Huyết Độc Mòn Tâm',
+          tier: 'cursed',
+          tag: '💀 LỜI NGUYỀN (GIẢM)',
+          icon: '☠️',
+          desc: 'Độc khí xâm nhập! -20 Máu Tối Đa & -5% Chí Mạng',
+          apply: (h) => { h.maxHp = Math.max(60, h.maxHp - 20); h.hp = Math.min(h.hp, h.maxHp); h.crit = Math.max(0.02, h.crit - 0.05); },
+        },
+      ];
+
+      // Core Game State
+      let running = false;
+      let paused = false;
+      let lastTime = 0;
+      let shakeTimer = 0;
+      let flashAlpha = 0;
+      let flashColor = '255, 220, 180';
+      let bestScore = Number(localStorage.getItem('jp_samurai_highscore') || 0);
+      bestPill.textContent = `Best: ${bestScore}`;
+
+      const input = { left: false, right: false, guard: false, fireHold: false };
+
+      const hero = {
+        x: W / 2,
+        y: GROUND_Y,
+        vy: 0,
+        onGround: true,
+        facing: 1,
+        hp: 120,
+        maxHp: 120,
+        atk: 14,
+        speed: 320,
+        atkSpeedMult: 1.0,
+        baseLifesteal: 0.0,
+        crit: 0.12,
+        cloneCount: 3,
+        scrollsUsed: 0,
+        invuln: 0,
+        animTime: 0,
+        atkTimer: 0,
+        atkDur: 0.28,
+        atkCombo: 0,
+        cdAtk: 0,
+        baseAtkCd: 0.34,
+        // Skill 1: Cường Hóa Kiếm (Attack Speed + Lifesteal)
+        buffTimer: 0,
+        buffDur: 8.0,
+        cd1: 0,
+        maxCd1: 14.0,
+        // Skill 2 (Ult): Phân Thân
+        cloneTimer: 0,
+        cloneDur: 8.5,
+        cd2: 0,
+        maxCd2: 20.0,
+        ultCastAnim: 0,
+      };
+
+      let score = 0;
+      let kills = 0;
+      let wave = 1;
+      let waveToSpawn = 0;
+      let spawnTimer = 0.6;
+      let waveBannerTimer = 0;
+      let waveBannerText = '';
+      let waveBannerSub = '';
+      let lastBossIdx = -1;
+      let activeBoss = null;
+
+      let enemies = [];
+      let clones = [];
+      let slashes = [];
+      let enemyProj = [];
+      let hazards = []; // Lightning pillars, tornadoes, dark gadget portals
+      let bossTrails = []; // Motion afterimages for lively Boss dashes & leaps!
+      let dyingBosses = []; // Boss death collapse animations!
+      let scrollDrops = [];
+      let lifeOrbs = [];
+      let particles = [];
+      let floats = [];
+
+      // Floating cherry blossom petals in Sengoku background
+      const petals = Array.from({ length: 26 }, () => ({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: 16 + Math.random() * 28, vy: 18 + Math.random() * 26,
+        sz: 3 + Math.random() * 3.5, rot: Math.random() * 6.28,
+      }));
+
+      function effectiveAtkSpeed() {
+        return hero.atkSpeedMult * (hero.buffTimer > 0 ? 1.95 : 1.0);
+      }
+      function effectiveLifesteal() {
+        return hero.baseLifesteal + (hero.buffTimer > 0 ? 0.16 : 0);
+      }
+
+      function updateHud() {
+        const pct = Math.max(0, Math.round((hero.hp / hero.maxHp) * 100));
+        hpFill.style.width = `${pct}%`;
+        hpFill.style.background = pct > 35
+          ? 'linear-gradient(90deg, #16a34a, #4ade80)'
+          : 'linear-gradient(90deg, #dc2626, #f97316)';
+        hpText.textContent = `${Math.max(0, Math.ceil(hero.hp))}/${hero.maxHp}`;
+
+        wavePill.textContent = wave % 5 === 0 ? `👹 BOSS Wave ${wave}` : `Wave ${wave}`;
+        remPill.textContent = `Foes: ${enemies.length + waveToSpawn}`;
+        killsPill.textContent = `Kills: ${kills}`;
+        scorePill.textContent = `Score: ${score}`;
+        if (score > bestScore) {
+          bestScore = score;
+          localStorage.setItem('jp_samurai_highscore', String(bestScore));
+        }
+        bestPill.textContent = `Best: ${bestScore}`;
+
+        stAtk.textContent = String(hero.atk);
+        stAspd.textContent = `${effectiveAtkSpeed().toFixed(2)}x`;
+        stLs.textContent = `${Math.round(effectiveLifesteal() * 100)}%`;
+        stCrit.textContent = `${Math.round(hero.crit * 100)}%`;
+        stSpd.textContent = String(hero.speed);
+        stClones.textContent = String(hero.cloneCount);
+        scrollCountTag.textContent = `📜 Bí Kíp: ${hero.scrollsUsed}`;
+
+        if (hero.buffTimer > 0) {
+          buffBanner.classList.add('active');
+          buffSec.textContent = `${hero.buffTimer.toFixed(1)}s · ASPD+LIFESTEAL`;
+          btnSkill1.classList.add('buff-live');
+          s1Label.textContent = `CƯỜNG HÓA ${hero.buffTimer.toFixed(1)}s`;
+        } else {
+          buffBanner.classList.remove('active');
+          btnSkill1.classList.remove('buff-live');
+          s1Label.textContent = 'Chiêu 1: Cường Hóa';
+        }
+
+        if (hero.cloneTimer > 0) {
+          btnSkill2.classList.add('clone-live');
+          s2Label.textContent = `PHÂN THÂN ${hero.cloneTimer.toFixed(1)}s`;
+        } else {
+          btnSkill2.classList.remove('clone-live');
+          s2Label.textContent = 'Chiêu Cuối: Phân Thân';
+        }
+
+        if (hero.cdAtk > 0.03) { btnAtk.classList.add('on-cd'); cdAtk.textContent = hero.cdAtk.toFixed(1) + 's'; }
+        else btnAtk.classList.remove('on-cd');
+
+        if (hero.buffTimer <= 0 && hero.cd1 > 0.03) { btnSkill1.classList.add('on-cd'); cd1El.textContent = Math.ceil(hero.cd1) + 's'; }
+        else btnSkill1.classList.remove('on-cd');
+
+        if (hero.cloneTimer <= 0 && hero.cd2 > 0.03) { btnSkill2.classList.add('on-cd'); cd2El.textContent = Math.ceil(hero.cd2) + 's'; }
+        else btnSkill2.classList.remove('on-cd');
+      }
+
+      function addFloat(x, y, text, color) {
+        floats.push({ x, y, text, color, life: 0.95, maxLife: 0.95 });
+      }
+      function spawnBurst(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 65 + Math.random() * 230;
+          particles.push({
+            x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 65,
+            r: 2.5 + Math.random() * 4, color, life: 0.3 + Math.random() * 0.42, maxLife: 0.72,
+          });
+        }
+      }
+      function healHero(amount, show) {
+        if (amount <= 0) return;
+        const before = hero.hp;
+        hero.hp = Math.min(hero.maxHp, hero.hp + amount);
+        const gained = hero.hp - before;
+        if (show && gained >= 1) {
+          addFloat(hero.x + (Math.random() * 28 - 14), hero.y - 120, `+${Math.round(gained)} HP`, '#4ade80');
+        }
+      }
+
+      // Wave Management (Endless scaling + Random Boss every 5 waves!)
+      function setupWave(w) {
+        wave = w;
+        const isBossWave = w % 5 === 0;
+        waveToSpawn = isBossWave ? (3 + Math.floor(w / 5) * 2) : (5 + w * 2);
+        spawnTimer = 0.55;
+
+        if (isBossWave) {
+          let bIdx = Math.floor(Math.random() * BOSS_CATALOG.length);
+          if (bIdx === lastBossIdx) bIdx = (bIdx + 1) % BOSS_CATALOG.length;
+          lastBossIdx = bIdx;
+          const cfg = BOSS_CATALOG[bIdx];
+          spawnBoss(cfg);
+          waveBannerText = `👹 WAVE ${w} · BOSS: ${cfg.name.toUpperCase()}`;
+          waveBannerSub = `Tuyệt Kỹ: ${cfg.skillName} — Hạ gục để nhận 📜 Cuốn Bí Kíp!`;
+          waveBannerTimer = 3.2;
+          playSfx('boss');
+          shakeTimer = 0.4;
+          flashColor = '220, 38, 38';
+          flashAlpha = 0.35;
+        } else {
+          waveBannerText = `⚔️ WAVE ${w}`;
+          waveBannerSub = `Đợt Quỷ Oni (${waveToSpawn} tên) · HP Quái +${Math.round((w - 1) * 24)}%`;
+          waveBannerTimer = 2.0;
+        }
+      }
+
+      function spawnOni(forceSide) {
+        const fromLeft = forceSide !== undefined ? forceSide : Math.random() < 0.5;
+        const pool = wave === 1
+          ? ['sword', 'sword', 'archer']
+          : ['sword', 'sword', 'mage', 'archer'];
+        const tKey = pool[Math.floor(Math.random() * pool.length)];
+        const cfg = ONI_TYPES[tKey];
+        const hpScale = 1 + (wave - 1) * 0.24;
+        const spdScale = 1 + Math.min(0.75, (wave - 1) * 0.055);
+        const dmgScale = 1 + (wave - 1) * 0.08;
+        const maxHp = Math.round(cfg.hp * hpScale);
+
+        enemies.push({
+          isBoss: false,
+          typeKey: tKey,
+          prefix: cfg.prefix,
+          name: tKey === 'sword' ? 'Oni Kiếm' : tKey === 'mage' ? 'Oni Ma Pháp' : 'Oni Cung',
+          x: fromLeft ? -48 : W + 48,
+          y: GROUND_Y,
+          hp: maxHp,
+          maxHp,
+          speed: cfg.speed * spdScale,
+          dmg: Math.round(cfg.dmg * dmgScale),
+          pts: cfg.pts + wave * 15,
+          h: cfg.h,
+          style: cfg.style,
+          color: cfg.color,
+          atkCd: 0.7 + Math.random() * 0.7,
+          hitFlash: 0,
+          animTime: Math.random() * 5,
+        });
+      }
+
+      function spawnBoss(cfg) {
+        const tier = Math.max(1, Math.floor(wave / 5));
+        const maxHp = Math.round(280 + tier * 210 + (wave - 5) * 32);
+        const bossObj = {
+          isBoss: true,
+          bossCfg: cfg,
+          id: cfg.id,
+          name: cfg.name,
+          x: hero.x < W / 2 ? W - 110 : 110,
+          y: cfg.fly ? GROUND_Y - 125 : GROUND_Y,
+          baseY: cfg.fly ? GROUND_Y - 125 : GROUND_Y,
+          hp: maxHp,
+          maxHp,
+          speed: cfg.speed * (1 + (tier - 1) * 0.08),
+          dmg: Math.round(cfg.dmg * (1 + (tier - 1) * 0.2)),
+          pts: 900 + tier * 400,
+          h: cfg.h,
+          color: cfg.color,
+          atkCd: 1.3,
+          skillCd: cfg.skillCd * 0.75,
+          dashVx: 0,
+          dashTimer: 0,
+          atkAnim: 0,
+          jumpVy: 0,
+          skillAnim: 0,
+          hitFlash: 0,
+          hurtAnim: 0,
+          moving: false,
+          animTime: 0,
+        };
+        enemies.push(bossObj);
+        activeBoss = bossObj;
+      }
+
+      // Samurai Actions
+      function triggerJump() {
+        if (!running || paused) return;
+        if (hero.onGround) {
+          hero.vy = -650;
+          hero.onGround = false;
+          playSfx('jump');
+          spawnBurst(hero.x, GROUND_Y, '#fde68a', 7);
+        }
+      }
+
+      function performSlash(originX, originY, dir, dmgMult, isClone) {
+        const buffed = hero.buffTimer > 0;
+        const rawDmg = hero.atk * dmgMult * (buffed ? 1.25 : 1.0);
+        const isCrit = Math.random() < hero.crit;
+        const dmg = Math.max(1, Math.round(rawDmg * (isCrit ? 1.75 : 1.0)));
+
+        slashes.push({
+          x: originX + dir * 48,
+          y: originY - 56,
+          vx: dir * (buffed ? 760 : 600),
+          dir,
+          dmg,
+          isCrit,
+          isClone,
+          empowered: buffed,
+          sprite: buffed ? 'slash3' : (hero.atkCombo % 2 === 0 ? 'slash1' : 'slash2'),
+          life: buffed ? 0.34 : 0.25,
+          maxLife: buffed ? 0.34 : 0.25,
+          hitIds: new Set(),
+        });
+
+        // Immediate close-range katana cleave check
+        enemies.forEach((e) => {
+          if (e.hp <= 0) return;
+          const dx = (e.x - originX) * dir;
+          const dy = Math.abs((e.y - e.h * 0.5) - (originY - 56));
+          if (dx > -22 && dx < (buffed ? 128 : 102) && dy < 88) {
+            damageEnemy(e, dmg, isCrit, isClone ? 'clone' : 'melee');
+          }
+        });
+      }
+
+      function castNormalAttack(aimDir) {
+        if (!running || paused || hero.cdAtk > 0) return;
+        if (input.guard && hero.buffTimer <= 0) return;
+        if (aimDir) hero.facing = aimDir;
+
+        const aspd = effectiveAtkSpeed();
+        hero.cdAtk = Math.max(0.1, hero.baseAtkCd / aspd);
+        hero.atkDur = Math.max(0.14, 0.28 / Math.sqrt(aspd));
+        hero.atkTimer = hero.atkDur;
+        hero.atkCombo = (hero.atkCombo + 1) % 3;
+        playSfx('slash');
+        performSlash(hero.x, hero.y, hero.facing, 1.0, false);
+        spawnBurst(hero.x + hero.facing * 42, hero.y - 54, hero.buffTimer > 0 ? '#f97316' : '#f87171', 5);
+      }
+
+      // Chiêu 1: Cường Hóa Kiếm (Tăng Tốc Độ Đánh + Hút Máu!)
+      function castSkill1() {
+        if (!running || paused || hero.cd1 > 0 || hero.buffTimer > 0) return;
+        hero.buffTimer = hero.buffDur;
+        hero.cd1 = hero.maxCd1;
+        hero.cdAtk = 0;
+        shakeTimer = 0.22;
+        flashColor = '239, 68, 68';
+        flashAlpha = 0.32;
+        playSfx('buff');
+        spawnBurst(hero.x, hero.y - 60, '#ef4444', 24);
+        spawnBurst(hero.x, hero.y - 60, '#fbbf24', 16);
+        addFloat(hero.x, hero.y - 140, '🔥 CƯỜNG HÓA KIẾM! (TỐC ĐÁNH + HÚT MÁU)', '#fde047');
+      }
+
+      // Chiêu Cuối: Phân Thân Tấn Công Cùng Nhau!
+      function castUltimate() {
+        if (!running || paused || hero.cd2 > 0 || hero.cloneTimer > 0) return;
+        hero.cloneTimer = hero.cloneDur;
+        hero.cd2 = hero.maxCd2;
+        hero.ultCastAnim = 0.55;
+        shakeTimer = 0.32;
+        flashColor = '217, 70, 239';
+        flashAlpha = 0.38;
+        playSfx('clone');
+        spawnBurst(hero.x, hero.y - 55, '#f43f5e', 26);
+        spawnBurst(hero.x, hero.y - 55, '#e879f9', 22);
+        addFloat(hero.x, hero.y - 150, `👥 PHÂN THÂN CHI THUẬT! (${hero.cloneCount} PHÂN THÂN)`, '#f5d0fe');
+
+        clones = [];
+        for (let i = 0; i < hero.cloneCount; i++) {
+          const offset = (i - (hero.cloneCount - 1) / 2) * 58;
+          clones.push({
+            x: Math.max(50, Math.min(W - 50, hero.x + offset)),
+            y: GROUND_Y,
+            facing: i % 2 === 0 ? 1 : -1,
+            atkCd: 0.15 + i * 0.08,
+            atkTimer: 0,
+            animTime: i * 1.1,
+            life: hero.cloneDur,
+            slot: i,
+          });
+        }
+      }
+
+      function damageEnemy(e, dmg, isCrit, source) {
+        if (e.hp <= 0) return;
+        e.hp -= dmg;
+        e.hitFlash = 0.12;
+        if (e.isBoss) e.hurtAnim = 0.18;
+        if (!e.isBoss) e.x += (e.x >= hero.x ? 1 : -1) * 10;
+        playSfx('hit');
+
+        const col = isCrit ? '#fde047' : source === 'clone' ? '#f5d0fe' : '#fca5a5';
+        addFloat(e.x + (Math.random() * 20 - 10), e.y - e.h - 10, isCrit ? `💥 ${dmg}!` : `-${dmg}`, col);
+        spawnBurst(e.x, e.y - e.h * 0.5, isCrit ? '#fbbf24' : '#ef4444', isCrit ? 10 : 6);
+
+        // Lifesteal mechanic (base + Skill 1 Empowerment!)
+        const ls = effectiveLifesteal();
+        if (ls > 0) {
+          const healAmt = Math.max(1, dmg * ls * (source === 'clone' ? 0.55 : 1.0));
+          healHero(healAmt, false);
+          if (Math.random() < 0.65) {
+            lifeOrbs.push({ x: e.x, y: e.y - e.h * 0.5, life: 0.34, maxLife: 0.34 });
+          }
+        }
+
+        if (e.hp <= 0) {
+          kills += 1;
+          score += e.pts;
+          spawnBurst(e.x, e.y - e.h * 0.5, e.color || '#ef4444', e.isBoss ? 40 : 14);
+          if (e.isBoss) {
+            activeBoss = null;
+            shakeTimer = 0.5;
+            flashColor = '253, 224, 71';
+            flashAlpha = 0.5;
+            playSfx('scroll');
+            addFloat(e.x, e.y - e.h - 28, `🏆 HẠ BOSS ${e.name.toUpperCase()}!`, '#fef08a');
+            // Play dramatic Boss death collapse animation!
+            dyingBosses.push({
+              id: e.id, x: e.x, y: e.y, h: e.h, color: e.color,
+              faceRight: e.x < hero.x, timer: 0, dur: 0.7,
+            });
+            // DROP CUỐN BÍ KÍP ON GROUND!
+            scrollDrops.push({
+              x: Math.max(85, Math.min(W - 85, e.x)),
+              y: GROUND_Y - 12,
+              vy: -260,
+              bossName: e.name,
+              pulse: 0,
+            });
+          }
+        }
+      }
+
+      function takeHeroDamage(dmg, isRanged) {
+        if (hero.invuln > 0) return;
+        if (input.guard) {
+          playSfx('block');
+          spawnBurst(hero.x + hero.facing * 24, hero.y - 54, '#fde047', 10);
+          if (isRanged) {
+            addFloat(hero.x, hero.y - 125, '🛡️ PARRY!', '#fde047');
+            return;
+          }
+          const red = Math.max(1, Math.round(dmg * 0.25));
+          hero.hp -= red;
+          hero.invuln = 0.42;
+          addFloat(hero.x, hero.y - 125, `🛡️ ĐỠ -${red}`, '#fde047');
+        } else {
+          hero.hp -= dmg;
+          hero.invuln = 0.45;
+          shakeTimer = 0.16;
+          playSfx('hurt');
+          addFloat(hero.x, hero.y - 125, `-${dmg} HP`, '#f87171');
+        }
+        if (hero.hp <= 0) {
+          hero.hp = 0;
+          endGame();
+        }
+      }
+
+      // Boss Signature Skills (All 6 Unique!)
+      function triggerBossSkill(b) {
+        const cfg = b.bossCfg;
+        b.skillAnim = 0.7;
+        addFloat(b.x, b.y - b.h - 22, `⚡ ${cfg.skillName}!`, cfg.accent);
+        playSfx('boss');
+
+        if (b.id === 'oni') {
+          // Oni Đại Vương: Triệu Hồi Đàn Quân Oni + Crimson Ground Eruption!
+          spawnOni(b.x < W / 2);
+          spawnOni(b.x >= W / 2);
+          hazards.push({ type: 'pillar', x: hero.x, y: GROUND_Y, warn: 0.65, active: 0.45, r: 58, dmg: b.dmg + 5, color: '#ef4444', hit: false });
+        } else if (b.id === 'ninja') {
+          // Ninja Hắc Ám: Tốc Độ Bóng Tối — High-speed shadow dash through hero!
+          const dir = hero.x >= b.x ? 1 : -1;
+          b.dashVx = dir * 740;
+          b.dashTimer = 0.42;
+          spawnBurst(b.x, b.y - 60, '#a855f7', 20);
+          enemyProj.push({ x: b.x, y: b.y - 54, vx: dir * 480, vy: 0, r: 16, dmg: b.dmg, color: '#c084fc', kind: 'slash' });
+        } else if (b.id === 'zoro') {
+          // Zoro: Tam Kiếm Lốc Xoáy — 3 emerald whirlwind waves!
+          const dir = hero.x >= b.x ? 1 : -1;
+          [-1, 0, 1].forEach((offset, idx) => {
+            enemyProj.push({
+              x: b.x + dir * (24 + idx * 24),
+              y: GROUND_Y - 56 + offset * 28,
+              vx: dir * (360 + idx * 55),
+              vy: 0,
+              r: 22,
+              dmg: b.dmg,
+              color: '#22c55e',
+              kind: 'tornado',
+            });
+          });
+        } else if (b.id === 'dragon') {
+          // Rồng Hắc Ám: Sấm Sét Hắc Long — 3 telegraphed lightning pillars from sky!
+          const xs = [hero.x, Math.max(70, hero.x - 165), Math.min(W - 70, hero.x + 165)];
+          xs.forEach((lx) => {
+            hazards.push({ type: 'lightning', x: lx, y: GROUND_Y, warn: 0.72, active: 0.42, r: 48, dmg: b.dmg + 4, color: '#a855f7', hit: false });
+          });
+        } else if (b.id === 'shadow') {
+          // Phân Thân Hắc Ám: Bản Sao Vô Hạn — twin pincer slash waves from both sides!
+          [-1, 1].forEach((d) => {
+            enemyProj.push({ x: b.x + d * 40, y: GROUND_Y - 54, vx: d * 410, vy: 0, r: 18, dmg: b.dmg, color: '#f43f5e', kind: 'slash' });
+          });
+          hazards.push({ type: 'pillar', x: hero.x, y: GROUND_Y, warn: 0.6, active: 0.35, r: 52, dmg: b.dmg, color: '#e11d48', hit: false });
+        } else if (b.id === 'doremon') {
+          // Quỷ Doremon: Bảo Bối Hắc Ám — Cursed Time-Clock Portals firing dark gadget orbs!
+          const dir = hero.x >= b.x ? 1 : -1;
+          for (let k = -1; k <= 1; k++) {
+            enemyProj.push({
+              x: b.x + dir * 25,
+              y: b.y - 68,
+              vx: dir * 320,
+              vy: k * 68,
+              r: 16,
+              dmg: b.dmg,
+              color: '#818cf8',
+              kind: 'gadget',
+            });
+          }
+          hazards.push({ type: 'clock', x: hero.x, y: GROUND_Y, warn: 0.75, active: 0.45, r: 62, dmg: b.dmg, color: '#818cf8', hit: false });
+        }
+      }
+
+      // 📜 CUỐN BÍ KÍP GACHA SYSTEM (Tăng hoặc Giảm Chỉ Số Tùy Bạn Chọn!)
+      function openBiKipGacha(bossName) {
+        paused = true;
+        input.left = input.right = input.guard = input.fireHold = false;
+        playSfx('scroll');
+
+        // Guarantee diverse gacha pool: 1 Buff, 1 Mixed/Risky, 1 Pure Random (can be Buff OR Curse!)
+        const buffs = BI_KIP_POOL.filter((x) => x.tier === 'buff');
+        const mixed = BI_KIP_POOL.filter((x) => x.tier === 'mixed');
+        const curses = BI_KIP_POOL.filter((x) => x.tier === 'cursed');
+        const wildPool = [...buffs, ...mixed, ...curses];
+
+        const picks = [
+          buffs[Math.floor(Math.random() * buffs.length)],
+          mixed[Math.floor(Math.random() * mixed.length)],
+          wildPool[Math.floor(Math.random() * wildPool.length)],
+        ].sort(() => Math.random() - 0.5);
+
+        const sealNames = ['Cuộn Thiên (天)', 'Cuộn Địa (地)', 'Cuộn Nhân (人)'];
+        let revealedIdx = -1;
+
+        gachaTitle.textContent = `📜 Cuốn Bí Kíp Từ ${bossName}!`;
+        gachaSub.innerHTML = 'Chọn <strong>1 trong 3 cuộn bí kíp</strong> để mở ấn Gacha! Có thể <strong>Tăng mạnh</strong>, <strong>Đánh đổi</strong> hoặc <strong>Giảm chỉ số</strong> — sau khi mở bạn tự quyết định nhận hay bỏ qua!';
+
+        function renderCards() {
+          gachaGrid.innerHTML = picks.map((item, idx) => {
+            if (revealedIdx === -1) {
+              return `
+                <button type="button" class="scroll-card" data-i="${idx}">
+                  <span class="scroll-badge">BÍ KÍP ẤN PHONG</span>
+                  <div style="font-size:2.6rem;margin:8px 0">📜</div>
+                  <strong style="font-family:var(--font-serif);font-size:1.05rem;color:#fde68a">${sealNames[idx]}</strong>
+                  <span style="font-size:0.74rem;color:#fca5a5">Nhấn để mở Gacha!</span>
+                </button>`;
+            }
+            const isPicked = idx === revealedIdx;
+            const cls = `${item.tier === 'cursed' ? 'cursed' : item.tier === 'mixed' ? 'mixed' : ''} ${isPicked ? 'picked' : 'dimmed'}`;
+            return `
+              <div class="scroll-card locked ${cls}">
+                <span class="scroll-badge">${item.tag}</span>
+                <div style="font-size:2.1rem;margin:4px 0">${item.icon}</div>
+                <strong style="font-family:var(--font-serif);font-size:1.02rem;color:#fef08a">${item.name}</strong>
+                <p style="margin:6px 0 0;font-size:0.78rem;color:#f4f4f5;line-height:1.4">${item.desc}</p>
+              </div>`;
+          }).join('');
+
+          if (revealedIdx === -1) {
+            gachaGrid.querySelectorAll('.scroll-card').forEach((card) => {
+              card.addEventListener('click', () => {
+                revealedIdx = Number(card.dataset.i);
+                playSfx(picks[revealedIdx].tier === 'cursed' ? 'hurt' : 'buff');
+                renderCards();
+              });
+            });
+            gachaActions.innerHTML = `<button type="button" class="btn btn-outline" id="gachaSkipBtn">🛡️ Không Đánh Cược (Bỏ Qua)</button>`;
+            document.getElementById('gachaSkipBtn').addEventListener('click', closeGacha);
+          } else {
+            const chosen = picks[revealedIdx];
+            gachaSub.innerHTML = `Bạn đã mở ra <strong>${chosen.name}</strong> (${chosen.desc}). Bạn có muốn hấp thụ bí kíp này không?`;
+            gachaActions.innerHTML = `
+              <button type="button" class="btn btn-primary" id="gachaAcceptBtn">✨ Hấp Thụ Bí Kíp Này</button>
+              <button type="button" class="btn btn-outline" id="gachaRejectBtn">❌ Từ Chối (Giữ Chỉ Số Cũ)</button>`;
+            document.getElementById('gachaAcceptBtn').addEventListener('click', () => {
+              chosen.apply(hero);
+              hero.scrollsUsed += 1;
+              playSfx('scroll');
+              addFloat(hero.x, hero.y - 145, `📜 ĐÃ HẤP THỤ: ${chosen.name}!`, chosen.tier === 'cursed' ? '#f87171' : '#fde047');
+              spawnBurst(hero.x, hero.y - 60, '#fbbf24', 24);
+              updateHud();
+              closeGacha();
+            });
+            document.getElementById('gachaRejectBtn').addEventListener('click', () => {
+              addFloat(hero.x, hero.y - 135, '🛡️ Đã Từ Chối Bí Kíp', '#e4e4e7');
+              closeGacha();
+            });
+          }
+        }
+
+        function closeGacha() {
+          gachaModal.classList.add('hidden');
+          paused = false;
+          lastTime = performance.now();
+        }
+
+        renderCards();
+        gachaModal.classList.remove('hidden');
+      }
+
+      // Start / Reset
+      function startGame(startWave) {
+        ensureAudio();
+        hero.x = W / 2; hero.y = GROUND_Y; hero.vy = 0; hero.onGround = true; hero.facing = 1;
+        hero.hp = 120; hero.maxHp = 120; hero.atk = 14; hero.speed = 320;
+        hero.atkSpeedMult = 1.0; hero.baseLifesteal = 0.0; hero.crit = 0.12; hero.cloneCount = 3;
+        hero.scrollsUsed = 0; hero.invuln = 0; hero.atkTimer = 0; hero.cdAtk = 0;
+        hero.buffTimer = 0; hero.cd1 = 0; hero.cloneTimer = 0; hero.cd2 = 0; hero.maxCd2 = 20.0;
+        hero.ultCastAnim = 0;
+        score = 0; kills = 0; activeBoss = null; lastBossIdx = -1;
+        enemies = []; clones = []; slashes = []; enemyProj = []; hazards = []; bossTrails = []; dyingBosses = []; scrollDrops = [];
+        lifeOrbs = []; particles = []; floats = [];
+        running = true; paused = false;
+        overlay.classList.add('hidden');
+        gachaModal.classList.add('hidden');
+        setupWave(startWave || 1);
+        updateHud();
+      }
+
+      function endGame() {
+        running = false;
+        updateHud();
+        ovBadge.textContent = `CAMPAIGN ENDED · WAVE ${wave}`;
+        ovTitle.textContent = `Score: ${score} · Defeated: ${kills}`;
+        ovDesc.innerHTML = `Your Samurai fell heroically in Sengoku Japan at <strong>Wave ${wave}</strong> (📜 ${hero.scrollsUsed} Bí Kíp absorbed).<br />Personal Best: <strong>${bestScore} pts</strong>.`;
+        startBtn.textContent = '🔄 Play Again (Wave 1)';
+        overlay.classList.remove('hidden');
+      }
+
+      // Input Listeners (PC + Mobile Multi-Touch Sync)
+      window.addEventListener('keydown', (e) => {
+        const k = e.key.toLowerCase();
+        if (k === 'a' || e.key === 'ArrowLeft') { input.left = true; btnLeft.classList.add('pressed'); }
+        if (k === 'd' || e.key === 'ArrowRight') { input.right = true; btnRight.classList.add('pressed'); }
+        if (k === 'w' || e.key === 'ArrowUp') { e.preventDefault(); btnJump.classList.add('pressed'); triggerJump(); }
+        if (k === 's' || e.key === 'ArrowDown' || e.key === 'Shift') { input.guard = true; btnGuard.classList.add('pressed'); }
+        if (k === 'j' || e.key === ' ') { e.preventDefault(); input.fireHold = true; castNormalAttack(); }
+        if (k === 'k' || k === 'e') { e.preventDefault(); castSkill1(); }
+        if (k === 'q' || k === 'l') { e.preventDefault(); castUltimate(); }
+      });
+      window.addEventListener('keyup', (e) => {
+        const k = e.key.toLowerCase();
+        if (k === 'a' || e.key === 'ArrowLeft') { input.left = false; btnLeft.classList.remove('pressed'); }
+        if (k === 'd' || e.key === 'ArrowRight') { input.right = false; btnRight.classList.remove('pressed'); }
+        if (k === 'w' || e.key === 'ArrowUp') { btnJump.classList.remove('pressed'); }
+        if (k === 's' || e.key === 'ArrowDown' || e.key === 'Shift') { input.guard = false; btnGuard.classList.remove('pressed'); }
+        if (k === 'j' || e.key === ' ') { input.fireHold = false; }
+      });
+
+      function bindHold(el, key) {
+        const ids = new Set();
+        el.addEventListener('contextmenu', (e) => e.preventDefault());
+        el.addEventListener('pointerdown', (e) => {
+          e.preventDefault(); ids.add(e.pointerId);
+          try { el.setPointerCapture(e.pointerId); } catch {}
+          input[key] = true; el.classList.add('pressed');
+        });
+        const rel = (e) => {
+          ids.delete(e.pointerId);
+          if (ids.size === 0) { input[key] = false; el.classList.remove('pressed'); }
+        };
+        el.addEventListener('pointerup', rel);
+        el.addEventListener('pointercancel', rel);
+        el.addEventListener('lostpointercapture', rel);
+      }
+      bindHold(btnLeft, 'left');
+      bindHold(btnRight, 'right');
+      bindHold(btnGuard, 'guard');
+
+      btnJump.addEventListener('contextmenu', (e) => e.preventDefault());
+      btnJump.addEventListener('pointerdown', (e) => { e.preventDefault(); btnJump.classList.add('pressed'); triggerJump(); });
+      btnJump.addEventListener('pointerup', () => btnJump.classList.remove('pressed'));
+      btnJump.addEventListener('pointercancel', () => btnJump.classList.remove('pressed'));
+
+      const atkPtrs = new Set();
+      btnAtk.addEventListener('contextmenu', (e) => e.preventDefault());
+      btnAtk.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); atkPtrs.add(e.pointerId);
+        try { btnAtk.setPointerCapture(e.pointerId); } catch {}
+        input.fireHold = true; castNormalAttack();
+      });
+      const relAtk = (e) => { atkPtrs.delete(e.pointerId); if (atkPtrs.size === 0) input.fireHold = false; };
+      btnAtk.addEventListener('pointerup', relAtk);
+      btnAtk.addEventListener('pointercancel', relAtk);
+      btnAtk.addEventListener('lostpointercapture', relAtk);
+
+      btnSkill1.addEventListener('contextmenu', (e) => e.preventDefault());
+      btnSkill1.addEventListener('pointerdown', (e) => { e.preventDefault(); castSkill1(); });
+      btnSkill2.addEventListener('contextmenu', (e) => e.preventDefault());
+      btnSkill2.addEventListener('pointerdown', (e) => { e.preventDefault(); castUltimate(); });
+
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!running || paused) return;
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const cx = ((e.clientX - rect.left) / rect.width) * W;
+        const cy = ((e.clientY - rect.top) / rect.height) * H;
+
+        // Allow tapping directly on a dropped Bí Kíp scroll to collect it!
+        for (let i = scrollDrops.length - 1; i >= 0; i--) {
+          if (Math.hypot(scrollDrops[i].x - cx, scrollDrops[i].y - cy) < 58) {
+            const sc = scrollDrops.splice(i, 1)[0];
+            openBiKipGacha(sc.bossName);
+            return;
+          }
+        }
+        if (e.button === 2) {
+          castSkill1();
+        } else {
+          input.fireHold = true;
+          castNormalAttack(cx >= hero.x ? 1 : -1);
+        }
+      });
+      window.addEventListener('pointerup', () => { if (atkPtrs.size === 0) input.fireHold = false; });
+
+      startBtn.addEventListener('click', () => startGame(1));
+      bossTestBtn.addEventListener('click', () => startGame(5));
+
+      // Update Loop
+      function update(dt) {
+        petals.forEach((p) => {
+          p.x += p.vx * dt; p.y += p.vy * dt; p.rot += 2.2 * dt;
+          if (p.x > W + 12) p.x = -12;
+          if (p.y > H + 12) { p.y = -12; p.x = Math.random() * W; }
+        });
+
+        if (!running || paused) return;
+
+        hero.animTime += dt;
+        if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+        if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - dt * 1.9);
+        if (waveBannerTimer > 0) waveBannerTimer = Math.max(0, waveBannerTimer - dt);
+        if (hero.invuln > 0) hero.invuln = Math.max(0, hero.invuln - dt);
+        if (hero.atkTimer > 0) hero.atkTimer = Math.max(0, hero.atkTimer - dt);
+        if (hero.ultCastAnim > 0) hero.ultCastAnim = Math.max(0, hero.ultCastAnim - dt);
+        if (hero.cdAtk > 0) hero.cdAtk = Math.max(0, hero.cdAtk - dt);
+        if (hero.buffTimer > 0) {
+          hero.buffTimer = Math.max(0, hero.buffTimer - dt);
+          if (Math.random() < 0.5) {
+            particles.push({ x: hero.x + (Math.random() - 0.5) * 44, y: hero.y - Math.random() * 75, vx: 0, vy: -60, r: 3, color: '#ef4444', life: 0.28, maxLife: 0.28 });
+          }
+        } else if (hero.cd1 > 0) {
+          hero.cd1 = Math.max(0, hero.cd1 - dt);
+        }
+        if (hero.cloneTimer > 0) {
+          hero.cloneTimer = Math.max(0, hero.cloneTimer - dt);
+        } else if (hero.cd2 > 0) {
+          hero.cd2 = Math.max(0, hero.cd2 - dt);
+        }
+
+        // Auto-attack while holding button
+        if (input.fireHold && hero.cdAtk <= 0) castNormalAttack();
+
+        // Movement & Jump Physics
+        let moveDir = 0;
+        if (input.left) moveDir -= 1;
+        if (input.right) moveDir += 1;
+        if (moveDir !== 0) {
+          hero.facing = moveDir;
+          const spd = hero.speed * (hero.buffTimer > 0 ? 1.18 : input.guard ? 0.45 : 1.0);
+          hero.x = Math.max(48, Math.min(W - 48, hero.x + moveDir * spd * dt));
+        }
+        if (!hero.onGround) {
+          hero.vy += 1620 * dt;
+          hero.y += hero.vy * dt;
+          if (hero.y >= GROUND_Y) {
+            hero.y = GROUND_Y; hero.vy = 0; hero.onGround = true;
+            spawnBurst(hero.x, GROUND_Y, '#fda4af', 6);
+          }
+        }
+
+        // Update Shadow Clones (Chiêu Cuối: Phân Thân — actively hunt & slash enemies together!)
+        for (let i = clones.length - 1; i >= 0; i--) {
+          const c = clones[i];
+          c.life -= dt;
+          c.animTime += dt;
+          if (c.atkTimer > 0) c.atkTimer -= dt;
+          if (c.atkCd > 0) c.atkCd -= dt;
+          if (c.life <= 0) {
+            spawnBurst(c.x, c.y - 50, '#e879f9', 10);
+            clones.splice(i, 1);
+            continue;
+          }
+          // Pick target enemy (spread clones across targets!)
+          const alive = enemies.filter((e) => e.hp > 0);
+          if (alive.length > 0) {
+            const target = alive[c.slot % alive.length];
+            const dx = target.x - c.x;
+            c.facing = dx >= 0 ? 1 : -1;
+            if (Math.abs(dx) > 74) {
+              c.x += c.facing * (hero.speed * 1.28) * dt;
+            } else if (c.atkCd <= 0) {
+              c.atkCd = Math.max(0.24, 0.44 / effectiveAtkSpeed());
+              c.atkTimer = 0.24;
+              performSlash(c.x, c.y, c.facing, 0.72, true);
+              spawnBurst(c.x + c.facing * 35, c.y - 50, '#e879f9', 4);
+            }
+          } else {
+            // Follow formation around hero
+            const goalX = hero.x + (c.slot - (hero.cloneCount - 1) / 2) * 56;
+            const dx = goalX - c.x;
+            if (Math.abs(dx) > 10) {
+              c.facing = dx >= 0 ? 1 : -1;
+              c.x += Math.sign(dx) * Math.min(Math.abs(dx), hero.speed * dt);
+            }
+          }
+          c.x = Math.max(40, Math.min(W - 40, c.x));
+        }
+
+        // Spawn remaining enemies for current wave
+        if (waveToSpawn > 0) {
+          spawnTimer -= dt;
+          const cap = Math.min(11, 5 + Math.floor(wave / 2));
+          if (spawnTimer <= 0 && enemies.length < cap) {
+            spawnOni();
+            waveToSpawn -= 1;
+            spawnTimer = Math.max(0.45, 1.45 - wave * 0.07);
+          }
+        } else if (enemies.length === 0 && scrollDrops.length === 0) {
+          // Wave cleared -> Heal & Advance to next wave!
+          healHero(Math.round(hero.maxHp * 0.12), true);
+          setupWave(wave + 1);
+        }
+
+        // Update Katana Slash Arcs
+        for (let i = slashes.length - 1; i >= 0; i--) {
+          const s = slashes[i];
+          s.x += s.vx * dt;
+          s.life -= dt;
+          for (const e of enemies) {
+            if (e.hp > 0 && !s.hitIds.has(e) && Math.abs(s.x - e.x) < (e.isBoss ? 68 : 48) && Math.abs(s.y - (e.y - e.h * 0.5)) < (e.isBoss ? 95 : 70)) {
+              s.hitIds.add(e);
+              damageEnemy(e, s.dmg, s.isCrit, s.isClone ? 'clone' : 'slash');
+            }
+          }
+          if (s.life <= 0 || s.x < -80 || s.x > W + 80) slashes.splice(i, 1);
+        }
+
+        // Update Enemies & Bosses
+        for (let i = enemies.length - 1; i >= 0; i--) {
+          const e = enemies[i];
+          if (e.hp <= 0) { enemies.splice(i, 1); continue; }
+          e.animTime += dt;
+          if (e.hitFlash > 0) e.hitFlash -= dt;
+          e.atkCd -= dt;
+
+          const dx = hero.x - e.x;
+          const dist = Math.abs(dx);
+          const dir = dx >= 0 ? 1 : -1;
+
+          if (e.isBoss) {
+            if (e.skillAnim > 0) e.skillAnim = Math.max(0, e.skillAnim - dt);
+            if (e.atkAnim > 0) e.atkAnim = Math.max(0, e.atkAnim - dt);
+            if (e.hurtAnim > 0) e.hurtAnim = Math.max(0, e.hurtAnim - dt);
+            e.moving = false;
+
+            if (e.bossCfg.fly) {
+              // Rồng Hắc Ám: sinuous undulating flight + swoop during attack/skill!
+              const swoop = (e.atkAnim > 0 || e.skillAnim > 0) ? Math.sin(e.animTime * 14) * 18 + 30 : 0;
+              e.y = e.baseY + Math.sin(e.animTime * 3.4) * 30 + swoop;
+              if (Math.random() < 0.25) {
+                bossTrails.push({
+                  id: e.id, x: e.x, y: e.y, h: e.h, animTime: e.animTime,
+                  faceRight: e.x < hero.x, color: e.color, life: 0.2, maxLife: 0.2,
+                });
+              }
+            } else if (e.y < GROUND_Y || e.jumpVy !== 0) {
+              e.jumpVy += 1500 * dt;
+              e.y += e.jumpVy * dt;
+              if (e.y >= GROUND_Y) {
+                e.y = GROUND_Y; e.jumpVy = 0;
+                spawnBurst(e.x, GROUND_Y, e.color, 8);
+              }
+            }
+
+            if (e.dashTimer > 0) {
+              e.dashTimer -= dt;
+              e.moving = true;
+              e.x = Math.max(55, Math.min(W - 55, e.x + e.dashVx * dt));
+              bossTrails.push({
+                id: e.id, x: e.x, y: e.y, h: e.h, animTime: e.animTime,
+                faceRight: e.dashVx >= 0, color: e.color, life: 0.2, maxLife: 0.2,
+              });
+              if (Math.abs(e.x - hero.x) < 56 && GROUND_Y - hero.y < 76) {
+                takeHeroDamage(e.dmg, false);
+              }
+            } else {
+              const desired = e.bossCfg.fly ? 210 : 86;
+              if (dist > desired) {
+                e.x += dir * e.speed * dt;
+                e.moving = true;
+                if (!e.bossCfg.fly && Math.random() < 0.16) {
+                  particles.push({ x: e.x - dir * 20, y: GROUND_Y - 4, vx: -dir * 45, vy: -25, r: 3, color: e.color, life: 0.25, maxLife: 0.25 });
+                }
+              } else if (e.atkCd <= 0) {
+                e.atkCd = 1.2;
+                e.atkAnim = 0.42;
+                if (!e.bossCfg.fly && e.y >= GROUND_Y) e.jumpVy = -260;
+                spawnBurst(e.x + dir * 48, e.y - 56, e.color, 10);
+                if (e.bossCfg.fly) {
+                  enemyProj.push({ x: e.x, y: e.y - 45, vx: dir * 320, vy: 120, r: 15, dmg: e.dmg, color: '#a855f7', kind: 'orb' });
+                } else if (GROUND_Y - hero.y < 82) {
+                  takeHeroDamage(e.dmg, false);
+                }
+              }
+            }
+            e.skillCd -= dt;
+            if (e.skillCd <= 0) {
+              e.skillCd = Math.max(2.6, e.bossCfg.skillCd - Math.floor(wave / 10) * 0.25);
+              e.atkAnim = 0.52;
+              if (!e.bossCfg.fly && e.y >= GROUND_Y) e.jumpVy = -340;
+              triggerBossSkill(e);
+            }
+          } else {
+            if (e.style === 'melee') {
+              if (dist > 56) e.x += dir * e.speed * dt;
+              else if (e.atkCd <= 0) {
+                e.atkCd = 1.1;
+                if (GROUND_Y - hero.y < 66) takeHeroDamage(e.dmg, false);
+              }
+            } else if (e.style === 'mage') {
+              if (dist > 280) e.x += dir * e.speed * dt;
+              else if (e.atkCd <= 0) {
+                e.atkCd = 2.1;
+                enemyProj.push({ x: e.x + dir * 24, y: e.y - 54, vx: dir * 290, vy: 0, r: 12, dmg: e.dmg, color: '#a855f7', kind: 'orb' });
+              }
+            } else {
+              if (dist > 315) e.x += dir * e.speed * dt;
+              else if (e.atkCd <= 0) {
+                e.atkCd = 1.95;
+                enemyProj.push({ x: e.x + dir * 24, y: e.y - 54, vx: dir * 355, vy: 0, r: 8, dmg: e.dmg, color: '#f97316', kind: 'arrow' });
+              }
+            }
+          }
+        }
+
+        // Update Enemy Projectiles
+        for (let i = enemyProj.length - 1; i >= 0; i--) {
+          const p = enemyProj[i];
+          p.x += p.vx * dt;
+          p.y += (p.vy || 0) * dt;
+          const hitX = Math.abs(p.x - hero.x) < (28 + p.r * 0.5);
+          const hitY = Math.abs(p.y - (hero.y - 54)) < (46 + p.r * 0.5);
+          if (hitX && hitY) {
+            enemyProj.splice(i, 1);
+            takeHeroDamage(p.dmg, true);
+            continue;
+          }
+          if (p.x < -60 || p.x > W + 60 || p.y > H + 40) enemyProj.splice(i, 1);
+        }
+
+        // Update Boss Telegraphed Hazards (Lightning, Pillars, Dark Clocks)
+        for (let i = hazards.length - 1; i >= 0; i--) {
+          const hz = hazards[i];
+          if (hz.warn > 0) {
+            hz.warn -= dt;
+          } else {
+            hz.active -= dt;
+            if (!hz.hit) {
+              hz.hit = true;
+              shakeTimer = 0.22;
+              spawnBurst(hz.x, GROUND_Y - 25, hz.color, 18);
+              if (Math.abs(hero.x - hz.x) < hz.r && (hz.type === 'lightning' || GROUND_Y - hero.y < 95)) {
+                takeHeroDamage(hz.dmg, false);
+              }
+            }
+            if (hz.active <= 0) hazards.splice(i, 1);
+          }
+        }
+
+        // Update Dropped Bí Kíp Scrolls (Pick up when Hero touches them!)
+        for (let i = scrollDrops.length - 1; i >= 0; i--) {
+          const sc = scrollDrops[i];
+          sc.pulse += dt * 4.5;
+          if (sc.y < GROUND_Y - 12 || sc.vy < 0) {
+            sc.vy += 900 * dt;
+            sc.y = Math.min(GROUND_Y - 12, sc.y + sc.vy * dt);
+            if (sc.y >= GROUND_Y - 12) sc.vy = 0;
+          }
+          if (Math.abs(hero.x - sc.x) < 52 && Math.abs((hero.y - 30) - sc.y) < 68) {
+            scrollDrops.splice(i, 1);
+            openBiKipGacha(sc.bossName);
+            break;
+          }
+        }
+
+        // Update Boss Afterimage Trails & Death Collapse Sequences
+        for (let i = bossTrails.length - 1; i >= 0; i--) {
+          bossTrails[i].life -= dt;
+          if (bossTrails[i].life <= 0) bossTrails.splice(i, 1);
+        }
+        for (let i = dyingBosses.length - 1; i >= 0; i--) {
+          const db = dyingBosses[i];
+          db.timer += dt;
+          if (Math.random() < 0.45) spawnBurst(db.x + (Math.random() - 0.5) * 60, db.y - Math.random() * 90, db.color, 3);
+          if (db.timer >= db.dur) dyingBosses.splice(i, 1);
+        }
+
+        // Update Lifesteal Orbs, Particles & Floats
+        for (let i = lifeOrbs.length - 1; i >= 0; i--) {
+          const o = lifeOrbs[i];
+          o.life -= dt;
+          o.x += (hero.x - o.x) * Math.min(1, dt * 11);
+          o.y += ((hero.y - 58) - o.y) * Math.min(1, dt * 11);
+          if (o.life <= 0) lifeOrbs.splice(i, 1);
+        }
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 320 * dt; p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+        for (let i = floats.length - 1; i >= 0; i--) {
+          const f = floats[i];
+          f.y -= 42 * dt; f.life -= dt;
+          if (f.life <= 0) floats.splice(i, 1);
+        }
+
+        updateHud();
+      }
+
+      function drawSprite(img, cx, bottomY, targetH, flipX, flash, alpha) {
+        if (!img || !img.complete || !img.naturalWidth) return;
+        const scale = targetH / img.naturalHeight;
+        const dw = img.naturalWidth * scale;
+        ctx.save();
+        ctx.translate(cx, bottomY);
+        if (alpha !== undefined) ctx.globalAlpha = alpha;
+        if (flipX) ctx.scale(-1, 1);
+        if (flash) ctx.filter = 'brightness(2.3) saturate(0.45)';
+        ctx.drawImage(img, -dw / 2, -targetH, dw, targetH);
+        ctx.restore();
+      }
+
+      function drawSpriteEx(img, cx, bottomY, targetH, flipX, flash, alpha, sx, sy, rot) {
+        if (!img || !img.complete || !img.naturalWidth) return;
+        const scale = targetH / img.naturalHeight;
+        const dw = img.naturalWidth * scale;
+        ctx.save();
+        ctx.translate(cx, bottomY);
+        if (alpha !== undefined) ctx.globalAlpha = alpha;
+        if (rot) ctx.rotate(rot);
+        ctx.scale((flipX ? -1 : 1) * (sx || 1), sy || 1);
+        if (flash) ctx.filter = 'brightness(2.3) saturate(0.45)';
+        ctx.drawImage(img, -dw / 2, -targetH, dw, targetH);
+        ctx.restore();
+      }
+
+      function render() {
+        ctx.save();
+        if (shakeTimer > 0) ctx.translate((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 10);
+
+        // Sengoku Japan Moonlit Castle Background
+        if (SPR.bg && SPR.bg.complete && SPR.bg.naturalWidth) ctx.drawImage(SPR.bg, 0, 0, W, H);
+        else { ctx.fillStyle = '#190b12'; ctx.fillRect(0, 0, W, H); }
+
+        // Ground shadow vignette
+        const grd = ctx.createLinearGradient(0, GROUND_Y - 30, 0, H);
+        grd.addColorStop(0, 'rgba(18,8,12,0)');
+        grd.addColorStop(0.5, 'rgba(20,8,14,0.48)');
+        grd.addColorStop(1, 'rgba(12,5,8,0.88)');
+        ctx.fillStyle = grd;
+        ctx.fillRect(0, GROUND_Y - 30, W, H - (GROUND_Y - 30));
+
+        // Drifting Sakura Petals
+        petals.forEach((p) => {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = 'rgba(255, 192, 212, 0.65)';
+          ctx.beginPath(); ctx.ellipse(0, 0, p.sz, p.sz * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+
+        // Boss Telegraphed Hazards
+        hazards.forEach((hz) => {
+          ctx.save();
+          if (hz.warn > 0) {
+            const p = 0.45 + 0.45 * Math.sin(performance.now() * 0.02);
+            ctx.strokeStyle = hz.color;
+            ctx.lineWidth = 3;
+            ctx.setLineDash([7, 5]);
+            ctx.beginPath(); ctx.ellipse(hz.x, GROUND_Y + 4, hz.r, 15, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = `rgba(239, 68, 68, ${0.22 * p})`;
+            ctx.fill();
+            ctx.setLineDash([]);
+            ctx.font = '800 13px "Be Vietnam Pro", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#fef08a';
+            ctx.fillText('⚠️ NE!', hz.x, GROUND_Y - 14);
+          } else {
+            ctx.globalAlpha = Math.max(0, hz.active / 0.45);
+            if (hz.type === 'lightning') {
+              const lg = ctx.createLinearGradient(hz.x - hz.r, 0, hz.x + hz.r, 0);
+              lg.addColorStop(0, 'rgba(147,51,234,0)');
+              lg.addColorStop(0.5, 'rgba(240,171,252,0.95)');
+              lg.addColorStop(1, 'rgba(147,51,234,0)');
+              ctx.fillStyle = lg;
+              ctx.fillRect(hz.x - hz.r, 0, hz.r * 2, GROUND_Y + 8);
+              ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5;
+              ctx.beginPath(); ctx.moveTo(hz.x, 0); ctx.lineTo(hz.x - 12, 160); ctx.lineTo(hz.x + 14, 310); ctx.lineTo(hz.x, GROUND_Y); ctx.stroke();
+            } else {
+              drawSprite(SPR.pillar, hz.x, GROUND_Y + 8, 170, false, false, 0.95);
+            }
+          }
+          ctx.restore();
+        });
+
+        // Dropped Cuốn Bí Kíp Scrolls!
+        scrollDrops.forEach((sc) => {
+          const bob = Math.sin(sc.pulse) * 7;
+          ctx.save();
+          // Golden pillar beacon
+          const bg = ctx.createLinearGradient(sc.x, sc.y - 115, sc.x, sc.y + 12);
+          bg.addColorStop(0, 'rgba(253,224,71,0)');
+          bg.addColorStop(1, 'rgba(253,224,71,0.45)');
+          ctx.fillStyle = bg;
+          ctx.fillRect(sc.x - 24, sc.y - 115, 48, 127);
+
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
+          ctx.beginPath(); ctx.arc(sc.x, sc.y - 18 + bob, 28 + Math.sin(sc.pulse) * 4, 0, Math.PI * 2); ctx.fill();
+
+          // Scroll icon
+          ctx.fillStyle = '#fef3c7';
+          ctx.strokeStyle = '#b91c1c';
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.roundRect(sc.x - 18, sc.y - 30 + bob, 36, 24, 6); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#b91c1c';
+          ctx.fillRect(sc.x - 4, sc.y - 30 + bob, 8, 24);
+          ctx.font = '800 13px "Be Vietnam Pro", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#fef08a';
+          ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
+          ctx.strokeText('📜 NHẶT BÍ KÍP!', sc.x, sc.y - 44 + bob);
+          ctx.fillText('📜 NHẶT BÍ KÍP!', sc.x, sc.y - 44 + bob);
+          ctx.restore();
+        });
+
+        // Boss Afterimage Motion Trails (HD Vector Silhouettes!)
+        bossTrails.forEach((tr) => {
+          const al = Math.max(0, (tr.life / tr.maxLife) * 0.35);
+          ctx.save();
+          ctx.globalAlpha = al;
+          ctx.shadowColor = tr.color;
+          ctx.shadowBlur = 14;
+          if (window.BOSS_RENDERER) {
+            window.BOSS_RENDERER.drawBoss(ctx, { id: tr.id, x: tr.x, y: tr.y, h: tr.h, animTime: tr.animTime, moving: true, atkAnim: 0, skillAnim: 0, dashTimer: 0, hurtAnim: 0, hitFlash: 0 }, tr.faceRight);
+          }
+          ctx.restore();
+        });
+
+        // Dying Boss Collapse Sequence
+        dyingBosses.forEach((db) => {
+          if (window.BOSS_RENDERER) window.BOSS_RENDERER.drawDyingBoss(ctx, db);
+        });
+
+        // Enemies & Bosses
+        enemies.forEach((e) => {
+          const hOffE = Math.max(0, GROUND_Y - e.y);
+          const shSc = Math.max(0.4, 1 - hOffE / 320);
+          ctx.fillStyle = 'rgba(0,0,0,0.45)';
+          ctx.beginPath(); ctx.ellipse(e.x, GROUND_Y + 5, (e.isBoss ? 52 : 28) * shSc, (e.isBoss ? 12 : 8) * shSc, 0, 0, Math.PI * 2); ctx.fill();
+          const faceRight = e.x < hero.x;
+
+          if (e.isBoss) {
+            // Pulsing Boss Aura Ring
+            const auraPulse = 1 + 0.08 * Math.sin(e.animTime * 6);
+            ctx.save();
+            const ag = ctx.createRadialGradient(e.x, e.y - e.h * 0.5, 16, e.x, e.y - e.h * 0.5, e.h * 0.72 * auraPulse);
+            ag.addColorStop(0, e.color + '55');
+            ag.addColorStop(1, e.color + '00');
+            ctx.fillStyle = ag;
+            ctx.beginPath(); ctx.arc(e.x, e.y - e.h * 0.5, e.h * 0.72 * auraPulse, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+
+            if (e.skillAnim > 0) {
+              drawSprite(SPR[`boss_${e.id}_vfx`], e.x, e.y + 10, e.h * 1.25, !faceRight, false, Math.min(0.82, e.skillAnim * 1.3));
+            }
+
+            // Crisp HD Cel-Shaded 60fps Articulated Boss Rig (ZERO BLUR!)
+            if (window.BOSS_RENDERER) {
+              window.BOSS_RENDERER.drawBoss(ctx, e, faceRight);
+            }
+          } else {
+            const bob = Math.abs(Math.sin(e.animTime * 7)) * 5;
+            const fIdx = Math.floor(e.animTime * 6) % 3;
+            drawSprite(SPR[`${e.prefix}${fIdx}`], e.x, e.y + 6 - bob, e.h, !faceRight, e.hitFlash > 0);
+            const bw = 48;
+            ctx.fillStyle = 'rgba(0,0,0,0.68)'; ctx.fillRect(e.x - bw / 2, e.y - e.h - 10, bw, 6);
+            ctx.fillStyle = e.color; ctx.fillRect(e.x - bw / 2 + 1, e.y - e.h - 9, (bw - 2) * (e.hp / e.maxHp), 4);
+          }
+        });
+
+        // Shadow Clones (Chiêu Cuối: Phân Thân)
+        clones.forEach((c) => {
+          ctx.save();
+          ctx.fillStyle = 'rgba(217, 70, 239, 0.3)';
+          ctx.beginPath(); ctx.ellipse(c.x, GROUND_Y + 5, 28, 8, 0, 0, Math.PI * 2); ctx.fill();
+          let spr;
+          if (c.atkTimer > 0) {
+            const ai = Math.min(4, Math.floor((1 - c.atkTimer / 0.24) * 5));
+            spr = SPR[`atk${ai}`];
+          } else {
+            const ri = Math.floor(c.animTime * 11) % 5;
+            spr = SPR[`run${ri}`];
+          }
+          const hTarget = c.atkTimer > 0 ? 116 : 98;
+          ctx.shadowColor = '#e879f9';
+          ctx.shadowBlur = 14;
+          drawSprite(spr, c.x, c.y + 6, hTarget, c.facing === -1, false, 0.82);
+          ctx.restore();
+        });
+
+        // Samurai Hero Shadow
+        const hOff = Math.max(0, GROUND_Y - hero.y);
+        const sScale = Math.max(0.32, 1 - hOff / 320);
+        ctx.fillStyle = 'rgba(0,0,0,0.48)';
+        ctx.beginPath(); ctx.ellipse(hero.x, GROUND_Y + 6, 36 * sScale, 9 * sScale, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Skill 1 Crimson Empowerment Aura behind Hero
+        if (hero.buffTimer > 0) {
+          ctx.save();
+          const ag = ctx.createRadialGradient(hero.x, hero.y - 56, 12, hero.x, hero.y - 56, 86);
+          ag.addColorStop(0, 'rgba(251, 146, 60, 0.45)');
+          ag.addColorStop(0.55, 'rgba(220, 38, 38, 0.26)');
+          ag.addColorStop(1, 'rgba(220, 38, 38, 0)');
+          ctx.fillStyle = ag;
+          ctx.beginPath(); ctx.arc(hero.x, hero.y - 56, 86, 0, Math.PI * 2); ctx.fill();
+          drawSprite(SPR.ring, hero.x, hero.y + 12, 46, false, false, 0.8);
+          ctx.restore();
+        }
+        if (hero.ultCastAnim > 0) {
+          drawSprite(SPR.ult2, hero.x, hero.y + 10, 148, hero.facing === -1, false, hero.ultCastAnim * 1.6);
+        }
+
+        // Draw Samurai Hero with FULL Animations (Idle / Run / Jump / Attack!)
+        const blink = hero.invuln > 0 && Math.floor(hero.invuln * 20) % 2 === 0;
+        if (!blink) {
+          let heroImg, targetH = 116;
+          if (hero.atkTimer > 0) {
+            const p = 1 - hero.atkTimer / hero.atkDur;
+            const frame = Math.min(4, Math.floor(p * 5));
+            heroImg = SPR[`atk${frame}`];
+            targetH = 138;
+          } else if (!hero.onGround) {
+            const frame = Math.min(4, Math.floor(((hero.vy + 650) / 1300) * 5));
+            heroImg = SPR[`jump${Math.max(0, frame)}`];
+          } else if (input.left || input.right) {
+            const frame = Math.floor(hero.animTime * 11) % 5;
+            heroImg = SPR[`run${frame}`];
+          } else {
+            const frame = Math.floor(hero.animTime * 6) % 5;
+            heroImg = SPR[`idle${frame}`];
+          }
+          drawSprite(heroImg, hero.x, hero.y + 8, targetH, hero.facing === -1, false);
+        }
+
+        // Guard Parry Barrier
+        if (input.guard) {
+          ctx.save();
+          ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3.5;
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.14)';
+          ctx.beginPath(); ctx.arc(hero.x, hero.y - 54, 62, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+
+        // Katana Slash Projectiles
+        slashes.forEach((s) => {
+          const al = Math.max(0, s.life / s.maxLife);
+          ctx.save();
+          if (s.empowered) { ctx.shadowColor = '#f97316'; ctx.shadowBlur = 16; }
+          else if (s.isClone) { ctx.shadowColor = '#e879f9'; ctx.shadowBlur = 14; }
+          drawSprite(SPR[s.sprite], s.x, s.y + 42, s.empowered ? 94 : 76, s.dir === -1, false, al);
+          ctx.restore();
+        });
+
+        // Enemy Projectiles
+        enemyProj.forEach((p) => {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          if (p.kind === 'arrow') {
+            const d = p.vx >= 0 ? 1 : -1;
+            ctx.strokeStyle = '#fed7aa'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(-d * 16, 0); ctx.lineTo(d * 16, 0); ctx.stroke();
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath(); ctx.moveTo(d * 20, 0); ctx.lineTo(d * 10, -5); ctx.lineTo(d * 10, 5); ctx.closePath(); ctx.fill();
+          } else {
+            ctx.fillStyle = p.color;
+            ctx.shadowColor = p.color; ctx.shadowBlur = 14;
+            ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(0, 0, p.r * 0.45, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        });
+
+        // Lifesteal Orbs & Particles
+        lifeOrbs.forEach((o) => {
+          ctx.save();
+          ctx.fillStyle = '#4ade80'; ctx.shadowColor = '#4ade80'; ctx.shadowBlur = 10;
+          ctx.beginPath(); ctx.arc(o.x, o.y, 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+        particles.forEach((p) => {
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+
+        // Boss Top HP Bar inside Canvas (with HD Portrait Avatar!)
+        if (activeBoss && activeBoss.hp > 0) {
+          const bw = 440, bx = (W - bw) / 2 + 22, by = 16;
+          ctx.save();
+          ctx.fillStyle = 'rgba(18, 6, 12, 0.86)';
+          ctx.strokeStyle = activeBoss.color;
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(bx - 56, by - 6, bw + 68, 46, 12); ctx.fill(); ctx.stroke();
+
+          // Circular HD Boss Portrait Avatar
+          const av = SPR[`boss_${activeBoss.id}`];
+          if (av && av.complete && av.naturalWidth) {
+            ctx.save();
+            ctx.beginPath(); ctx.arc(bx - 30, by + 17, 20, 0, Math.PI * 2); ctx.clip();
+            ctx.drawImage(av, bx - 52, by - 5, 44, 44);
+            ctx.restore();
+            ctx.strokeStyle = activeBoss.color; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(bx - 30, by + 17, 20, 0, Math.PI * 2); ctx.stroke();
+          }
+
+          ctx.font = '800 13px "Be Vietnam Pro", sans-serif';
+          ctx.fillStyle = '#fef08a';
+          ctx.textAlign = 'left';
+          ctx.fillText(`👹 BOSS: ${activeBoss.name} · [${activeBoss.bossCfg.skillName}]`, bx, by + 12);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#fff';
+          ctx.fillText(`${Math.ceil(activeBoss.hp)} / ${activeBoss.maxHp}`, bx + bw, by + 12);
+          ctx.fillStyle = 'rgba(255,255,255,0.16)';
+          ctx.fillRect(bx, by + 20, bw, 11);
+          ctx.fillStyle = activeBoss.color;
+          ctx.fillRect(bx, by + 20, bw * (activeBoss.hp / activeBoss.maxHp), 11);
+          ctx.restore();
+        }
+
+        // Wave Announcement Banner
+        if (waveBannerTimer > 0) {
+          const al = Math.min(1, waveBannerTimer * 1.4);
+          ctx.save();
+          ctx.globalAlpha = al;
+          ctx.fillStyle = 'rgba(18, 6, 10, 0.78)';
+          ctx.fillRect(0, 74, W, 72);
+          ctx.font = '800 26px "Playfair Display", Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#fef08a';
+          ctx.fillText(waveBannerText, W / 2, 106);
+          ctx.font = '600 14px "Be Vietnam Pro", sans-serif';
+          ctx.fillStyle = '#fca5a5';
+          ctx.fillText(waveBannerSub, W / 2, 131);
+          ctx.restore();
+        }
+
+        // Floating Combat Text
+        floats.forEach((f) => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
+          ctx.font = '800 16px "Be Vietnam Pro", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.lineWidth = 4;
+          ctx.strokeText(f.text, f.x, f.y);
+          ctx.fillStyle = f.color;
+          ctx.fillText(f.text, f.x, f.y);
+          ctx.restore();
+        });
+
+        if (flashAlpha > 0) {
+          ctx.fillStyle = `rgba(${flashColor}, ${flashAlpha})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+        ctx.restore();
+      }
+
+      function loop(ts) {
+        if (!lastTime) lastTime = ts;
+        const dt = Math.min(0.05, (ts - lastTime) / 1000);
+        lastTime = ts;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      updateHud();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

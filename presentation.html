@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Presentation Deck — Japan Heritage &amp; Samurai Defender</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body style="background:#fcf9f6;min-height:100vh">
+  <main style="padding:28px 0 60px">
+    <div class="container">
+      <div class="no-print" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px">
+        <div>
+          <a href="index.html#presentation" class="btn btn-outline" style="padding:7px 14px;font-size:0.84rem;margin-bottom:12px">← Back to Japan Site</a>
+          <span class="eyebrow" style="display:flex">Fullscreen Academic Deck</span>
+          <h1 class="section-title" style="margin-bottom:4px">Japan Cultural Web &amp; Samurai Game Engineering</h1>
+        </div>
+        <button type="button" class="btn btn-primary" id="exportPdfBtn">🖨️ Export / Print PDF</button>
+      </div>
+      <div class="deck-stage no-print" id="deckStage"></div>
+      <div class="print-deck-all" id="printDeckAll"></div>
+    </div>
+  </main>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
