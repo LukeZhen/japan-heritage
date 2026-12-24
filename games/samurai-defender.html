@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Samurai Defender: Sengoku Shadow — 2D Action Game</title>
+  <title>Samurai Bảo Vệ Thành Cổ — Trò Chơi Hành Động 2D</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="../styles.css?v=4" />
   <style>
     body {
-      background: #12080c;
+      background: #170812;
       color: #fff;
       min-height: 100vh;
       overflow-x: hidden;
@@ -18,9 +18,9 @@
       -webkit-user-select: none;
     }
     .game-topbar {
-      background: #ffffff;
-      color: #18181b;
-      border-bottom: 2px solid #b91c1c;
+      background: #fffcfd;
+      color: #2b1520;
+      border-bottom: 2px solid #d6336c;
       padding: 10px 0;
     }
     .arena-wrap {
@@ -238,8 +238,8 @@
     }
     .stage-overlay.hidden { display: none; }
     .overlay-box {
-      background: linear-gradient(160deg, #ffffff 0%, #fff6f5 100%);
-      color: #18181b; border: 2px solid #b91c1c; border-radius: 22px;
+      background: linear-gradient(160deg, #ffffff 0%, #fff3f8 100%);
+      color: #2b1520; border: 2px solid #d6336c; border-radius: 22px;
       max-width: 650px; width: 100%; padding: 22px 24px; text-align: center;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); margin: auto;
     }
@@ -311,88 +311,88 @@
   <header class="game-topbar">
     <div class="container" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
       <div style="display:flex;align-items:center;gap:12px">
-        <a href="../index.html#game" class="btn btn-outline" style="padding:7px 14px;font-size:0.84rem">← Back to Japan Site</a>
+        <a href="../index.html#game" class="btn btn-outline" style="padding:7px 14px;font-size:0.84rem">← Quay Lại Trang Nhật Bản</a>
         <div>
-          <strong style="font-family:var(--font-serif);font-size:1.15rem;color:#8b1218">Samurai Defender: Sengoku Shadow</strong>
-          <span style="display:block;font-size:0.75rem;color:#71717a">Endless Waves · 6 Random Bosses (Every 5 Waves) · Cuốn Bí Kíp Gacha</span>
+          <strong style="font-family:var(--font-serif);font-size:1.15rem;color:#9d174d">Samurai Bảo Vệ Thành Cổ</strong>
+          <span style="display:block;font-size:0.75rem;color:#6b4c5b">Vô Số Đợt Quái · 6 Boss Ngẫu Nhiên (Mỗi 5 Đợt) · Gacha Cuốn Bí Kíp</span>
         </div>
       </div>
       <div style="display:flex;gap:8px;align-items:center">
-        <button type="button" id="muteBtn" class="btn btn-outline" style="padding:7px 12px;font-size:0.82rem">🔊 Sound: ON</button>
-        <a href="heritage-battle.html" class="btn btn-primary" style="padding:7px 14px;font-size:0.84rem">⚔️ Bot Battle Quiz</a>
+        <button type="button" id="muteBtn" class="btn btn-outline" style="padding:7px 12px;font-size:0.82rem">🔊 Âm Thanh: BẬT</button>
+        <a href="heritage-battle.html" class="btn btn-primary" style="padding:7px 14px;font-size:0.84rem">⚡ Đấu Trường Trắc Nghiệm</a>
       </div>
     </div>
   </header>
 
   <main class="arena-wrap">
-    <!-- Top Live HUD -->
+    <!-- Thanh trạng thái trực tiếp -->
     <div class="hud-strip">
       <div class="hp-block">
-        <strong style="font-size:0.82rem;color:#fde68a;white-space:nowrap">SAMURAI HP</strong>
+        <strong style="font-size:0.82rem;color:#fbcfe8;white-space:nowrap">MÁU SAMURAI</strong>
         <div class="hp-bar-outer"><div class="hp-bar-inner" id="hpFill"></div></div>
         <span id="hpText" style="font-size:0.82rem;font-weight:800;min-width:66px;text-align:right">120/120</span>
       </div>
       <div class="buff-banner" id="buffBanner">🔥 CƯỜNG HÓA · <span id="buffSec">8.0s</span></div>
       <div class="hud-stats">
-        <span class="hud-pill" id="wavePill">Wave 1</span>
-        <span class="hud-pill" id="remPill">Foes: 0</span>
-        <span class="hud-pill" id="killsPill">Kills: 0</span>
-        <span class="hud-pill" id="scorePill">Score: 0</span>
-        <span class="hud-pill" id="bestPill">Best: 0</span>
+        <span class="hud-pill" id="wavePill">Đợt 1</span>
+        <span class="hud-pill" id="remPill">Quái: 0</span>
+        <span class="hud-pill" id="killsPill">Đã Hạ: 0</span>
+        <span class="hud-pill" id="scorePill">Điểm: 0</span>
+        <span class="hud-pill" id="bestPill">Kỷ Lục: 0</span>
       </div>
     </div>
 
-    <!-- Live Samurai Stats Bar (Updated by Bí Kíp Gacha!) -->
+    <!-- Thanh chỉ số Samurai trực tiếp (Thay đổi theo Cuốn Bí Kíp!) -->
     <div class="stats-subbar">
       <div class="stat-chips" id="statChips">
-        <span class="stat-chip">⚔️ ATK: <strong id="stAtk">14</strong></span>
-        <span class="stat-chip">⚡ ASPD: <strong id="stAspd">1.00x</strong></span>
-        <span class="stat-chip">🩸 Lifesteal: <strong id="stLs">0%</strong></span>
-        <span class="stat-chip">💥 Crit: <strong id="stCrit">12%</strong></span>
-        <span class="stat-chip">💨 SPD: <strong id="stSpd">320</strong></span>
-        <span class="stat-chip">👥 Clones: <strong id="stClones">3</strong></span>
+        <span class="stat-chip">⚔️ Công: <strong id="stAtk">14</strong></span>
+        <span class="stat-chip">⚡ Tốc Đánh: <strong id="stAspd">1.00x</strong></span>
+        <span class="stat-chip">🩸 Hút Máu: <strong id="stLs">0%</strong></span>
+        <span class="stat-chip">💥 Chí Mạng: <strong id="stCrit">12%</strong></span>
+        <span class="stat-chip">💨 Tốc Chạy: <strong id="stSpd">320</strong></span>
+        <span class="stat-chip">👥 Phân Thân: <strong id="stClones">3</strong></span>
       </div>
       <span id="scrollCountTag" style="color:#fde68a;font-weight:700">📜 Bí Kíp: 0</span>
     </div>
 
-    <!-- 2D Game Canvas -->
+    <!-- Màn hình Game 2D -->
     <div class="canvas-stage" id="canvasStage">
       <canvas id="gameCanvas" width="960" height="540"></canvas>
     </div>
 
-    <!-- Synchronized PC & Mobile Control Deck -->
+    <!-- Bảng điều khiển đồng bộ PC & Điện Thoại -->
     <div class="controls-deck">
       <div class="move-group">
-        <button type="button" class="move-btn" id="btnLeft" aria-label="Move Left">
-          <span>◀</span><span class="sub">LEFT (A)</span>
+        <button type="button" class="move-btn" id="btnLeft" aria-label="Đi Trái">
+          <span>◀</span><span class="sub">TRÁI (A)</span>
         </button>
-        <button type="button" class="move-btn" id="btnRight" aria-label="Move Right">
-          <span>▶</span><span class="sub">RIGHT (D)</span>
+        <button type="button" class="move-btn" id="btnRight" aria-label="Đi Phải">
+          <span>▶</span><span class="sub">PHẢI (D)</span>
         </button>
-        <button type="button" class="move-btn jump-btn" id="btnJump" aria-label="Jump">
-          <span>▲</span><span class="sub">JUMP (W)</span>
+        <button type="button" class="move-btn jump-btn" id="btnJump" aria-label="Nhảy Lên">
+          <span>▲</span><span class="sub">NHẢY (W)</span>
         </button>
-        <button type="button" class="move-btn guard-btn" id="btnGuard" aria-label="Parry Guard">
-          <span>🛡️</span><span class="sub">GUARD (S)</span>
+        <button type="button" class="move-btn guard-btn" id="btnGuard" aria-label="Đỡ Đòn">
+          <span>🛡️</span><span class="sub">ĐỠ (S)</span>
         </button>
       </div>
 
       <div class="skill-group">
-        <button type="button" class="skill-btn" id="btnAtk" aria-label="Normal Attack: Katana Slash">
-          <span class="skill-key">LMB / J</span>
-          <img src="../sprites/vfx-slash2.png" alt="Katana Slash" />
+        <button type="button" class="skill-btn" id="btnAtk" aria-label="Đánh Thường: Chém Katana">
+          <span class="skill-key">Chuột Trái / J</span>
+          <img src="../sprites/vfx-slash2.png" alt="Chém Katana" />
           <span class="skill-label">Đánh Thường</span>
           <div class="cd-mask" id="cdAtk">0.3s</div>
         </button>
-        <button type="button" class="skill-btn s1" id="btnSkill1" aria-label="Skill 1: Crimson Blade Empowerment">
-          <span class="skill-key">RMB / K</span>
-          <img src="../sprites/vfx-moon.png" alt="Crimson Empowerment" />
+        <button type="button" class="skill-btn s1" id="btnSkill1" aria-label="Chiêu 1: Cường Hóa Kiếm">
+          <span class="skill-key">Chuột Phải / K</span>
+          <img src="../sprites/vfx-moon.png" alt="Cường Hóa Kiếm" />
           <span class="skill-label" id="s1Label">Chiêu 1: Cường Hóa</span>
           <div class="cd-mask" id="cd1">14s</div>
         </button>
-        <button type="button" class="skill-btn s2" id="btnSkill2" aria-label="Ultimate: Shadow Clones">
+        <button type="button" class="skill-btn s2" id="btnSkill2" aria-label="Chiêu Cuối: Phân Thân">
           <span class="skill-key">Q / L</span>
-          <img src="../sprites/hero-ult-1.png" alt="Shadow Clones" />
+          <img src="../sprites/hero-ult-1.png" alt="Phân Thân Samurai" />
           <span class="skill-label" id="s2Label">Chiêu Cuối: Phân Thân</span>
           <div class="cd-mask" id="cd2">20s</div>
         </button>
@@ -400,35 +400,35 @@
     </div>
 
     <div class="controls-footer-tip">
-      <strong>PC Controls:</strong> <code>A/D</code> Move · <code>W/↑</code> Jump · <code>S/Shift</code> Guard ·
-      <strong>LMB / J / Space</strong> Katana Slash · <strong>RMB / K</strong> Chiêu 1 (Tốc Đánh + Hút Máu) ·
-      <code>Q / L</code> Chiêu Cuối (Phân Thân Tấn Công) · Walk over 📜 <strong>Cuốn Bí Kíp</strong> after Bosses to Gacha stats!
+      <strong>Phím Máy Tính:</strong> <code>A/D</code> Di chuyển · <code>W/↑</code> Nhảy · <code>S/Shift</code> Đỡ đòn ·
+      <strong>Chuột Trái / J / Space</strong> Chém thường · <strong>Chuột Phải / K</strong> Chiêu 1 (Tốc Đánh + Hút Máu) ·
+      <code>Q / L</code> Chiêu Cuối (Phân Thân Tấn Công) · Chạy qua 📜 <strong>Cuốn Bí Kíp</strong> sau khi hạ Boss để Gacha chỉ số!
     </div>
   </main>
 
-  <!-- Start / Game Over Overlay -->
+  <!-- Màn hình Bắt Đầu / Kết Thúc -->
   <div class="stage-overlay" id="overlay">
     <div class="overlay-box">
       <div class="overlay-sprites">
-        <img src="../sprites/hero-portrait.png?v=2" alt="Samurai Hero" style="height:92px" />
-        <img src="../sprites/oni-sword-0.png?v=2" alt="Oni Swordsman" />
-        <img src="../sprites/boss-oni.png?v=2" alt="Oni Dai Vuong" />
-        <img src="../sprites/boss-dragon.png?v=2" alt="Dark Dragon Boss" />
-        <img src="../sprites/boss-doremon.png?v=2" alt="Demon Doremon Boss" />
+        <img src="../sprites/hero-portrait.png?v=2" alt="Chiến binh Samurai" style="height:92px" />
+        <img src="../sprites/oni-sword-0.png?v=2" alt="Quỷ Oni Kiếm" />
+        <img src="../sprites/boss-oni.png?v=2" alt="Boss Oni Đại Vương" />
+        <img src="../sprites/boss-dragon.png?v=2" alt="Boss Rồng Hắc Ám" />
+        <img src="../sprites/boss-doremon.png?v=2" alt="Boss Quỷ Doremon" />
       </div>
-      <div id="ovBadge" style="display:inline-block;background:#fff1f2;color:#b91c1c;font-size:0.74rem;font-weight:800;padding:4px 12px;border-radius:999px;margin-bottom:8px">
-        SENGOKU SAMURAI · ENDLESS WAVE &amp; BOSS GACHA EDITION
+      <div id="ovBadge" style="display:inline-block;background:#fff0f7;color:#d6336c;font-size:0.74rem;font-weight:800;padding:4px 12px;border-radius:999px;margin-bottom:8px">
+        SAMURAI CHIẾN QUỐC · VÔ SỐ ĐỢT QUÁI &amp; 6 BOSS GACHA BÍ KÍP
       </div>
-      <h1 id="ovTitle" style="font-family:var(--font-serif);font-size:1.85rem;margin:0 0 8px">Samurai Defender: Sengoku Shadow</h1>
-      <p id="ovDesc" style="margin:0 0 16px;font-size:0.88rem;color:#52525b;line-height:1.58">
-        <strong>Đánh Thường (LMB/J):</strong> Chém kiếm liên hoàn (đủ hoạt ảnh Idle / Run / Jump / Attack).<br />
-        <strong>Chiêu 1 — Cường Hóa Kiếm (RMB/K):</strong> Tăng cực mạnh tốc độ đánh &amp; <strong>Hút Máu</strong> liên tục trong 8 giây.<br />
-        <strong>Chiêu Cuối — Phân Thân (Q/L):</strong> Triệu hồi đội hình <strong>Phân Thân Samurai</strong> lao vào tấn công kẻ địch cùng bạn!<br />
+      <h1 id="ovTitle" style="font-family:var(--font-serif);font-size:1.85rem;margin:0 0 8px">Samurai Bảo Vệ Thành Cổ</h1>
+      <p id="ovDesc" style="margin:0 0 16px;font-size:0.88rem;color:#6b4c5b;line-height:1.58">
+        <strong>Đánh Thường (Chuột Trái / J):</strong> Chém kiếm liên hoàn đầy đủ hoạt ảnh Đứng / Chạy / Nhảy / Tấn Công.<br />
+        <strong>Chiêu 1 — Cường Hóa Kiếm (Chuột Phải / K):</strong> Tăng cực mạnh tốc độ đánh &amp; <strong>Hút Máu</strong> liên tục trong 8 giây.<br />
+        <strong>Chiêu Cuối — Phân Thân (Q / L):</strong> Triệu hồi đội hình <strong>Phân Thân Samurai</strong> lao vào tấn công kẻ địch cùng bạn!<br />
         <strong>Vô số đợt quái &amp; 6 Boss ngẫu nhiên mỗi 5 đợt</strong> (Oni Đại Vương, Ninja Hắc Ám, Zoro, Rồng Hắc Ám, Phân Thân Hắc Ám, Quỷ Doremon) — hạ Boss rơi <strong>📜 Cuốn Bí Kíp</strong> để Gacha tăng hoặc giảm chỉ số tùy bạn chọn!
       </p>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-        <button type="button" class="btn btn-primary" id="startBtn" style="font-size:1rem;padding:13px 32px">⚔️ Start Battle (Wave 1)</button>
-        <button type="button" class="btn btn-outline" id="bossTestBtn" style="font-size:0.9rem;padding:11px 20px">👹 Quick Boss Rush (Wave 5)</button>
+        <button type="button" class="btn btn-primary" id="startBtn" style="font-size:1rem;padding:13px 32px">⚔️ Bắt Đầu Chiến Đấu (Đợt 1)</button>
+        <button type="button" class="btn btn-outline" id="bossTestBtn" style="font-size:0.9rem;padding:11px 20px">👹 Thử Sức Boss Nhanh (Đợt 5)</button>
       </div>
     </div>
   </div>
@@ -593,7 +593,7 @@
       }
       muteBtn.addEventListener('click', () => {
         muted = !muted;
-        muteBtn.textContent = muted ? '🔇 Sound: OFF' : '🔊 Sound: ON';
+        muteBtn.textContent = muted ? '🔇 Âm Thanh: TẮT' : '🔊 Âm Thanh: BẬT';
       });
 
       // Load ALL sliced sprites from user's 2 sheets (cache-busted v3 animated bosses!)
@@ -812,7 +812,7 @@
       let flashAlpha = 0;
       let flashColor = '255, 220, 180';
       let bestScore = Number(localStorage.getItem('jp_samurai_highscore') || 0);
-      bestPill.textContent = `Best: ${bestScore}`;
+      bestPill.textContent = `Kỷ Lục: ${bestScore}`;
 
       const input = { left: false, right: false, guard: false, fireHold: false };
 
@@ -896,15 +896,15 @@
           : 'linear-gradient(90deg, #dc2626, #f97316)';
         hpText.textContent = `${Math.max(0, Math.ceil(hero.hp))}/${hero.maxHp}`;
 
-        wavePill.textContent = wave % 5 === 0 ? `👹 BOSS Wave ${wave}` : `Wave ${wave}`;
-        remPill.textContent = `Foes: ${enemies.length + waveToSpawn}`;
-        killsPill.textContent = `Kills: ${kills}`;
-        scorePill.textContent = `Score: ${score}`;
+        wavePill.textContent = wave % 5 === 0 ? `👹 Đợt BOSS ${wave}` : `Đợt ${wave}`;
+        remPill.textContent = `Quái: ${enemies.length + waveToSpawn}`;
+        killsPill.textContent = `Đã Hạ: ${kills}`;
+        scorePill.textContent = `Điểm: ${score}`;
         if (score > bestScore) {
           bestScore = score;
           localStorage.setItem('jp_samurai_highscore', String(bestScore));
         }
-        bestPill.textContent = `Best: ${bestScore}`;
+        bestPill.textContent = `Kỷ Lục: ${bestScore}`;
 
         stAtk.textContent = String(hero.atk);
         stAspd.textContent = `${effectiveAtkSpeed().toFixed(2)}x`;
@@ -916,7 +916,7 @@
 
         if (hero.buffTimer > 0) {
           buffBanner.classList.add('active');
-          buffSec.textContent = `${hero.buffTimer.toFixed(1)}s · ASPD+LIFESTEAL`;
+          buffSec.textContent = `${hero.buffTimer.toFixed(1)}s · TỐC ĐÁNH + HÚT MÁU`;
           btnSkill1.classList.add('buff-live');
           s1Label.textContent = `CƯỜNG HÓA ${hero.buffTimer.toFixed(1)}s`;
         } else {
@@ -1414,10 +1414,10 @@
       function endGame() {
         running = false;
         updateHud();
-        ovBadge.textContent = `CAMPAIGN ENDED · WAVE ${wave}`;
-        ovTitle.textContent = `Score: ${score} · Defeated: ${kills}`;
-        ovDesc.innerHTML = `Your Samurai fell heroically in Sengoku Japan at <strong>Wave ${wave}</strong> (📜 ${hero.scrollsUsed} Bí Kíp absorbed).<br />Personal Best: <strong>${bestScore} pts</strong>.`;
-        startBtn.textContent = '🔄 Play Again (Wave 1)';
+        ovBadge.textContent = `CHIẾN DỊCH KẾT THÚC · ĐỢT ${wave}`;
+        ovTitle.textContent = `Điểm: ${score} · Tiêu Diệt: ${kills}`;
+        ovDesc.innerHTML = `Võ sĩ Samurai của bạn đã chiến đấu anh dũng tới <strong>Đợt ${wave}</strong> (📜 Đã mở ${hero.scrollsUsed} Cuốn Bí Kíp).<br />Kỷ Lục Cá Nhân: <strong>${bestScore} điểm</strong>.`;
+        startBtn.textContent = '🔄 Chơi Lại (Đợt 1)';
         overlay.classList.remove('hidden');
       }
 

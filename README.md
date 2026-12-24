@@ -1,26 +1,23 @@
-# Japan: Timeless Echoes of Crimson & Sakura
+# Nhật Bản: Sắc Hồng Hoa Anh Đào & Di Sản Ngàn Năm
 
-🌐 **Live Website (GitHub Pages):** https://lukezhen.github.io/japan-heritage/  
-⚔️ **Play Samurai Defender:** https://lukezhen.github.io/japan-heritage/games/samurai-defender.html  
-🎴 **Play Japan Heritage Battle:** https://lukezhen.github.io/japan-heritage/games/heritage-battle.html  
-📽️ **10-Slide Presentation:** https://lukezhen.github.io/japan-heritage/presentation.html
+🌸 **Website Trực Tuyến (GitHub Pages):** https://lukezhen.github.io/japan-heritage/  
+⚔️ **Chơi Game Samurai Bảo Vệ Thành Cổ:** https://lukezhen.github.io/japan-heritage/games/samurai-defender.html  
+⚡ **Chơi Đấu Trường Di Sản Nhật Bản:** https://lukezhen.github.io/japan-heritage/games/heritage-battle.html  
+📊 **Bộ 10 Slide Thuyết Trình:** https://lukezhen.github.io/japan-heritage/presentation.html
 
-A 100% pure static **HTML5 / CSS3 / Vanilla JavaScript** Japanese cultural tourism showcase, **2D Samurai Defender Boss-Rush Action Game**, **Tokyo & Matsuri AI Short Film**, and 10-slide interactive presentation — ready to deploy directly to **GitHub Pages** with zero build steps!
+Dự án cổng thông tin du lịch & văn hóa Nhật Bản **100% Tiếng Việt** với bảng màu chủ đạo **Hoa Anh Đào Nhật Bản (Sakura)**, kết hợp **Game hành động 2D Samurai Bảo Vệ Thành Cổ**, **Phim ngắn AI Tokyo & Chợ Đêm Matsuri** và **10 Slide thuyết trình** — chạy hoàn toàn trên web tĩnh **GitHub Pages** không cần bước build!
 
-## Project Structure
-- `index.html` — Main Japan Heritage website (History, 4 Destinations + 5 Dishes, 12-Prefecture Art Gallery, Japan Map + Mount Fuji Poster with PNG Export, Tokyo School & Matsuri AI Film, 2 Interactive Games, How to Visit Japan, Interactive 3-Region Travel Agency Map + Reference Sheets, Guestbook, and 10-Slide Deck)
-- `styles.css` — Refined White + Imperial Crimson + Warm Gold design system
-- `data.js` & `app.js` — Structured Japanese content, gallery filters/lightbox, Canvas PNG poster export, synced video chapters + Koto/Taiko soundtrack, `localStorage` Poll/Guestbook/Leaderboards, and Slide Deck engine
-- `games/samurai-defender.html` — **2D Action Game: Samurai Defender (Sengoku Shadow)** featuring:
-  - Full custom Samurai animations (`Idle`, `Run`, `Jump`, `Attack`) sliced from your sprite sheets
-  - **Chiêu 1 (Cường Hóa Kiếm):** +95% Attack Speed + Lifesteal for 8s
-  - **Chiêu Cuối (Phân Thân):** Summons autonomous Samurai Shadow Clones fighting alongside you
-  - **Endless Waves** with scaling monster count & HP (Oni Kiếm, Oni Ma Pháp, Oni Cung)
-  - **Random Boss Every 5 Waves (6 Bosses):** Oni Đại Vương, Ninja Hắc Ám, Zoro, Rồng Hắc Ám, Phân Thân Hắc Ám, Quỷ Doremon
-  - **Cuốn Bí Kíp Gacha:** Defeated bosses drop an ancient scroll to Gacha stat buffs, blood pacts, or curses (accept or skip at your choice!)
-- `games/heritage-battle.html` — **Japan Heritage Battle Arena**: Real-time Sakura Guardian vs. Shadow Oni quiz duel
-- `presentation.html` — Fullscreen 10-slide presentation deck with keyboard navigation (`←` / `→`) and 1-click **Export / Print PDF**
-- `images/`, `sprites/`, `videos/` — All local Japan imagery, 50+ sliced transparent game sprites, and animated Tokyo/Matsuri film + Koto audio + WebVTT subtitles
-
-## Personalize Author Name & Student ID
-Edit `meta.studentName` and `meta.studentId` at the top of `data.js`.
+## Cấu Trúc Dự Án
+- `index.html` — Trang chính giới thiệu Nhật Bản (Lịch sử, 4 Điểm đến & 5 Món ăn, Bộ sưu tập 12 tỉnh thành, Poster Bản đồ + Núi Phú Sĩ xuất PNG, Phim ngắn AI Matsuri, 2 Trò chơi, Cẩm nang du lịch, Bản đồ tour 3 miền, Sổ lưu niệm & Slide thuyết trình)
+- `styles.css` — Hệ thống giao diện sắc **Hồng Hoa Anh Đào Nhật Bản (Sakura Aesthetic)** kèm hiệu ứng cánh hoa rơi dịu nhẹ
+- `data.js` & `app.js` — Dữ liệu văn hóa Nhật Bản 100% tiếng Việt, bộ lọc 12 tỉnh thành, xuất Poster PNG, đồng bộ phim AI & nhạc Koto/Taiko, lưu bình chọn/sổ lưu niệm bằng `localStorage` và trình chiếu 10 slide
+- `games/samurai-defender.html` & `games/boss-renderer.js` — **Game Hành Động 2D: Samurai Bảo Vệ Thành Cổ**
+  - Hoạt ảnh Samurai đầy đủ (Đứng / Chạy / Nhảy / Chém thường) tách nền sắc nét
+  - **Chiêu 1 (Cường Hóa Kiếm):** Tăng cực mạnh tốc độ đánh & Hút Máu liên tục 8 giây
+  - **Chiêu Cuối (Phân Thân):** Triệu hồi đội hình Phân Thân Samurai cùng nhau tấn công
+  - **Vô số đợt quái** tăng dần số lượng/HP (Oni Kiếm, Oni Ma Pháp, Oni Cung)
+  - **6 Boss ngẫu nhiên mỗi 5 đợt** với bộ khung hoạt ảnh HD 60fps: Oni Đại Vương, Ninja Hắc Ám, Zoro, Rồng Hắc Ám, Phân Thân Hắc Ám, Quỷ Doremon
+  - **Gacha Cuốn Bí Kíp:** Hạ Boss rơi cuộn bí kíp để mở 3 cuộn tăng/giảm chỉ số tùy người chơi chọn
+- `games/heritage-battle.html` — **Đấu Trường Di Sản Nhật Bản**: Đấu trắc nghiệm thời gian thực cùng Chiến Binh Hoa Anh Đào
+- `presentation.html` — Chế độ thuyết trình toàn màn hình 10 slide, điều hướng bằng phím `←` / `→` và **Xuất / In PDF** 1 chạm
+- `images/`, `sprites/`, `videos/` — Toàn bộ hình ảnh Nhật Bản, 52 sprite trong suốt, phim AI 4 cảnh (Kling AI + Optical Flow), nhạc Koto/Taiko và phụ đề Tiếng Việt WebVTT
